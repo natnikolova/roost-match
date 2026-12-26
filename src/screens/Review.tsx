@@ -18,7 +18,7 @@ export function Review({ survey, picking }: { survey: FinishedSurvey; picking: C
           {columnsToPick.length > 0 && (
             <details className="group rounded-sm border border-lichen/40 bg-lichen-paper">
               <summary className="flex cursor-pointer list-none flex-wrap items-baseline gap-x-3 gap-y-1 px-4 py-2.5 [&::-webkit-details-marker]:hidden">
-                <span className="font-semibold text-lichen">Columns not recognised</span>
+                <span className="font-semibold text-lichen">Columns to check</span>
                 {columnsNotFound.length > 0 && (
                   <span className="min-w-0 grow basis-80">Nothing was read for: {columnsNotFound.join(', ')}.</span>
                 )}
@@ -29,10 +29,10 @@ export function Review({ survey, picking }: { survey: FinishedSurvey; picking: C
               </summary>
               <div className="border-t border-lichen/40 px-4 pt-3 pb-4">
                 <p className="max-w-[80ch]">
-                  If a column is in your file under another heading, choose it here. Otherwise leave
-                  it blank. Each column is listed with a few of its values.
+                  If a column is in your file under another heading, choose it here, or leave it as
+                  it is. Each column is listed with a few of its values.
                 </p>
-                <ColumnPicker title="Columns not recognised" columnsToPick={columnsToPick} {...picking} />
+                <ColumnPicker title="Columns to check" columnsToPick={columnsToPick} {...picking} />
               </div>
             </details>
           )}

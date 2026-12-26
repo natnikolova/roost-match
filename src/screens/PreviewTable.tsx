@@ -18,11 +18,11 @@ const WIDTHS: Record<OutputColumn, number> = {
   'Feature Orientation': 112,
   'Feature PRF': 110,
   'GLTA Hibernation': 116,
-  'GLTA Feature Location': 130,
+  'GLTA Feature Location': 260,
   'GLTA Possible to Climb': 118,
   'GLTA Evidence': 170,
   'GLTA Limitations': 230,
-  'GLTA Notes': 270,
+  'GLTA Notes': 380,
   'X': 116,
   'Y': 116,
   'OSGR': 150,
@@ -45,7 +45,7 @@ export const PreviewTable = memo(function PreviewTable({ rows }: { rows: OutputR
       </h3>
       <p className="mt-2 text-ink-soft">
         Every row, as it will be saved. Scroll sideways for the rest of the columns: the IDs stay in
-        view.
+        view. Long notes are shortened here, but not in the file.
       </p>
       <div
         className="mt-3 max-h-[min(70vh,44rem)] overflow-auto rounded-sm border border-rule bg-white"
@@ -73,7 +73,7 @@ export const PreviewTable = memo(function PreviewTable({ rows }: { rows: OutputR
               <tr key={index} className={shaded[index] ? 'shaded' : undefined}>
                 {OUTPUT_COLUMNS.map((column) => (
                   <td key={column} {...keptInView(column)}>
-                    {String(row[column] ?? '')}
+                    <PreviewCell text={String(row[column] ?? '')} />
                   </td>
                 ))}
               </tr>
@@ -84,6 +84,17 @@ export const PreviewTable = memo(function PreviewTable({ rows }: { rows: OutputR
     </section>
   )
 })
+
+/** Longer than this may not fit in the lines a cell shows, so pointing at it shows all of it. */
+const LONG_TEXT = 90
+
+function PreviewCell({ text }: { text: string }) {
+  return (
+    <div className="line-clamp-3" title={text.length > LONG_TEXT ? text : undefined}>
+      {text}
+    </div>
+  )
+}
 
 function keptInView(column: OutputColumn) {
   const place = KEPT_IN_VIEW.indexOf(column)

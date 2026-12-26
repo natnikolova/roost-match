@@ -2,7 +2,20 @@
 
 Joins trees from a Ground Level Tree Assessment (GLTA) to their potential roost features (PRFs) and saves one tidy spreadsheet. It runs entirely in your browser: your files are never uploaded.
 
-Still being built. See the [spec](docs/SPEC.md), the [glossary](GLOSSARY.md) and the open issues.
+**Use it: <https://stanimir93.github.io/roost-match/>** (Chrome or Edge on a computer)
+
+## How to use it
+
+1. **Select tree data**: the tree export for one project, as .xlsx or .csv.
+2. **Select PRF data**: the PRF export. PRFs from other projects are left out.
+3. Check what was found: flags, the tree plot and a preview of every row.
+4. **Select output folder** and save as Excel or CSV, or use Download.
+
+You get one row per PRF with its tree's details, a Proposed Tree ID numbered north to south, an OS grid reference, and a Missing information column saying what to check.
+
+Your files are read and written on your own computer. The app has no server, no analytics and makes no requests to other sites.
+
+The full rules are in the [spec](docs/SPEC.md), and the terms in the [glossary](GLOSSARY.md).
 
 ## Development
 

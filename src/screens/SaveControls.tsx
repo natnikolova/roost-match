@@ -134,6 +134,12 @@ export function SaveControls({ rows, output, onOutputChange, onSaved }: Props) {
           </label>
         ))}
       </fieldset>
+      {format === 'csv' && (
+        <p className="mt-2 text-sm text-ink-soft">
+          Excel may show text such as 2-3 as a date when it opens a CSV, and notes that start with
+          =, +, - or @ get an apostrophe in front. Choose Excel to avoid both.
+        </p>
+      )}
       <div className="mt-3 flex flex-wrap gap-2">
         {folder && (
           <Button look="button-main" disabled={busy} onClick={() => save(folder)}>
