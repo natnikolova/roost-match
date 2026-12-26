@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { prefersStillness } from './motion.ts'
 
 export interface Visit {
@@ -20,9 +20,10 @@ interface Habits {
 
 const TRY_AGAIN = 5
 
-/** An animal that passes by now and then. Null while there is none. */
-export function useVisits({ first, between, lasts, welcome = true }: Habits): Visit | null {
+/** An animal that passes by now and then: null while there is none, and a way to keep it for longer. */
+export function useVisits({ first, between, lasts, welcome = true }: Habits) {
   const [visit, setVisit] = useState<Visit | null>(null)
+  const extraSeconds = useRef(0)
   const isWelcome = useEffectEvent(() => welcome && !document.hidden && !prefersStillness())
   const secondsIn = useEffectEvent((when: 'first' | 'between') => {
     const [least, most] = when === 'first' ? first : between
@@ -39,14 +40,25 @@ export function useVisits({ first, between, lasts, welcome = true }: Habits): Vi
     const arrive = () => {
       if (!isWelcome()) return after(TRY_AGAIN, arrive)
       setVisit({ id: ++id, fromLeft: Math.random() < 0.5, chance: Math.random() })
-      after(stay(), () => {
-        setVisit(null)
-        after(secondsIn('between'), arrive)
-      })
+      extraSeconds.current = 0
+      after(stay(), leave)
+    }
+    const leave = () => {
+      if (extraSeconds.current > 0) {
+        after(extraSeconds.current, leave)
+        extraSeconds.current = 0
+        return
+      }
+      setVisit(null)
+      after(secondsIn('between'), arrive)
     }
     after(secondsIn('first'), arrive)
     return () => clearTimeout(timer)
   }, [])
 
-  return visit
+  const linger = useCallback((seconds: number) => {
+    extraSeconds.current += seconds
+  }, [])
+
+  return [visit, linger] as const
 }

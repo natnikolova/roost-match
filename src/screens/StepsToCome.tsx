@@ -7,7 +7,7 @@ const STEPS = [
 /** What happens once both files are selected. */
 export function StepsToCome() {
   return (
-    <ol start={2} className="max-w-2xl space-y-4 pt-3" aria-label="Next steps">
+    <ol start={2} className="steps-to-come max-w-2xl space-y-4 pt-3" aria-label="Next steps">
       {STEPS.map(([number, title, what]) => (
         <li key={number} className="flex items-center gap-4">
           <span className="tree-tag scale-90" aria-hidden="true">

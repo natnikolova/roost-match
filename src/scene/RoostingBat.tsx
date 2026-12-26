@@ -1,9 +1,9 @@
 export type Pose = 'asleep' | 'awake' | 'hiding'
 
 /**
- * A brown long-eared bat looking out of the knot-hole. Its long, pointed ears nearly meet in the
- * middle. Asleep, it sweeps them back. Awake, it looks up and they stand tall. Hiding, it sinks into
- * the hole until only its ears and the tops of its eyes show, and keeps looking around.
+ * A brown long-eared bat looking out of the knot-hole, with its long, pointed ears swept back. Awake,
+ * it climbs a little higher and opens its eyes. Hiding, it sinks into the hole until only its ears
+ * and the tops of its eyes show, and keeps looking around. Its ears stay the same size throughout.
  */
 export function RoostingBat({ pose }: { pose: Pose }) {
   return (
@@ -17,17 +17,11 @@ export function RoostingBat({ pose }: { pose: Pose }) {
       ))}
       {[1, -1].map((side) => (
         <g key={side} transform={`scale(${side} 1)`}>
-          <g className="resting-ear">
+          <g className="long-ear">
             <path className="ear" d="M2-13C5-27 16-38 34-43 38-28 33-12 19-2Z" />
             <path className="inside-ear" d="M8-15C11-25 20-33 31-37 32-26 28-15 18-8Z" />
             <path className="ribs" d="M20-32 30-28M15-26 28-21M12-20 24-14" />
           </g>
-          <g className="open-ear">
-            <path className="ear" d="M1-12C-1-36 7-60 24-76 37-57 38-26 19-2Z" />
-            <path className="inside-ear" d="M6-16C5-36 11-54 23-67 31-52 31-28 17-8Z" />
-            <path className="ribs" d="M16-56 28-54M11-46 30-44M9-36 30-34M8-26 26-25" />
-          </g>
-          <path className="tragus" d="M8-9C7-15 9-18 12-19 15-17 16-12 15-7Z" />
         </g>
       ))}
       <path className="fur" d="M0-17C5-19 9-17 13-14 19-11 22-5 21 1 22 5 19 9 17 11 13 16 7 18 0 18S-13 16-17 11C-19 9-22 5-21 1-22-5-19-11-13-14-9-17-5-19 0-17Z" />

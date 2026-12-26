@@ -16,7 +16,7 @@ const FAR_BATS = ['far-bat-1', 'far-bat-2', 'far-bat-3']
 
 /** The sky, the moon and the wood. It stays put behind the page and says nothing. */
 export function Dusk({ colonyOut, owl }: { colonyOut: boolean; owl: Visit | null }) {
-  const marten = useVisits({ first: [12, 25], between: [45, 110], lasts: 15 })
+  const [marten, keepMarten] = useVisits({ first: [12, 25], between: [45, 110], lasts: 15 })
   return (
     <div className="dusk" aria-hidden="true">
       <svg className="stars">
@@ -28,7 +28,7 @@ export function Dusk({ colonyOut, owl }: { colonyOut: boolean; owl: Visit | null
       <img className="moon" src={moon} alt="" />
       {owl && <Owl visit={owl} />}
       <img className="woods" src={woods} alt="" />
-      {marten && <PineMarten visit={marten} />}
+      {marten && <PineMarten key={marten.id} visit={marten} onStop={keepMarten} />}
       <div className="far-bats" data-out={colonyOut}>
         {FAR_BATS.map((name) => (
           <FlyingBat key={name} className={name} />

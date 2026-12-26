@@ -14,7 +14,6 @@ const COLONY = 9
 
 /** What the bats in the knot-hole are up to. */
 export function useBats() {
-  /** Woken by a click, rather than by a file being loaded. */
   const [woken, setWoken] = useState(false)
   const [flight, setFlight] = useState<Flight | null>(null)
   /** The rest of the colony stay out hunting by the moon after a save. */
@@ -28,10 +27,10 @@ export function useBats() {
     woken,
     flight,
     hunting,
-    /** The first click opens their eyes, and the next sends them out. */
-    disturb: (awakeAlready: boolean) => {
+    /** The first click on them opens their eyes, and the next sends them out. */
+    disturb: () => {
       if (flight) return
-      if (woken || awakeAlready) leave(RESIDENTS)
+      if (woken) leave(RESIDENTS)
       else setWoken(true)
     },
     celebrate: () => {
@@ -39,7 +38,7 @@ export function useBats() {
       leave(COLONY)
     },
     stopHunting: useCallback(() => setHunting(false), []),
-    /** Back in the hole, they are as awake as the loaded files make them. */
+    /** Back in the hole, they go to sleep again. */
     settle: useCallback(() => {
       setFlight(null)
       setWoken(false)

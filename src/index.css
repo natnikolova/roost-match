@@ -54,7 +54,10 @@ body {
 
 body {
   color: var(--color-moonlight);
+  /* Clicks between the panels go through to the wood behind the page, where the pine marten is. */
+  pointer-events: none;
 }
+:is(.sheets, .rail) > :where(:not(.old-tree, .rail-gap, .steps-to-come)) { pointer-events: auto; }
 
 :focus-visible {
   outline: 3px solid var(--focus);
@@ -167,11 +170,27 @@ body {
   width: 4.6rem;
   fill: #4a3a2c;
   opacity: 0.85;
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
-.marten svg { display: block; overflow: visible; }
+.marten::before {
+  /* Easier to catch than something this small would be. */
+  position: absolute;
+  inset: -0.9rem;
+  content: '';
+}
+.marten svg { position: relative; display: block; overflow: visible; }
+.marten[data-looking='true'] { opacity: 1; }
+.marten-side, .marten-front { transform-origin: 0 0; }
+.marten-front { transform: scaleX(0.3); opacity: 0; }
+.marten[data-looking='true'] .marten-side { transform: scaleX(0.3); opacity: 0; }
+.marten[data-looking='true'] .marten-front { transform: none; opacity: 1; }
 .marten-leg { fill: #3f3124; }
 .marten-tail { fill: #3d2f23; }
 .marten-ear { fill: #6b553f; }
+.marten-inside-ear { fill: #a8936c; }
+.marten-muzzle { fill: #6b553f; }
 .marten-bib { fill: #b39f6d; }
 .marten-eye { fill: #0b0806; }
 
@@ -215,7 +234,6 @@ body {
 .fur-shade { fill: #5d4431; }
 .ear { fill: #b98d6b; }
 .inside-ear { fill: #dcb598; }
-.tragus { fill: #8d6445; }
 .muzzle { fill: #cfae8b; }
 .nose { fill: #6d4a3f; }
 .mouth { fill: none; stroke: #6d4a3f; stroke-width: 1.1; stroke-linecap: round; }
@@ -227,25 +245,16 @@ body {
 .folded-wing { fill: #4b382d; stroke: #2f211a; stroke-width: 1; }
 .folded-fingers { fill: none; stroke: #937459; stroke-width: 1.5; stroke-linecap: round; }
 
-.open-ear {
-  transform: scale(0.95, 0.5);
-  transform-origin: 8px -10px;
-  opacity: 0;
-}
-:is(.open-eyes, .tragus) { opacity: 0; }
+.long-ear { transform-origin: 8px -10px; }
+.open-eyes { opacity: 0; }
 /* Asleep, it is lower in the hole. */
 .roosting-bat { transform: translateY(12px); }
 .roosting-bat[data-pose='awake'] { transform: none; }
 .roosting-bat[data-pose='hiding'] { transform: translateY(var(--hidden-at)); }
-.roost > :first-child { --hidden-at: 47px; }
-.roost > :last-child { --hidden-at: 36px; }
-:is([data-pose='awake'], [data-pose='hiding']) :is(.open-ear, .open-eyes, .tragus) {
-  transform: none;
-  opacity: 1;
-}
-:is([data-pose='awake'], [data-pose='hiding']) :is(.resting-ear, .closed-eyes) {
-  opacity: 0;
-}
+.roost > :first-child { --hidden-at: 50px; }
+.roost > :last-child { --hidden-at: 41px; }
+:is([data-pose='awake'], [data-pose='hiding']) .open-eyes { opacity: 1; }
+:is([data-pose='awake'], [data-pose='hiding']) .closed-eyes { opacity: 0; }
 
 .flying-bat .membrane {
   fill: #4b382d;
@@ -312,7 +321,7 @@ body {
     22%, 42% { transform: translateX(-3.5px); }
     56%, 82% { transform: translateX(3.5px); }
   }
-  [data-pose='hiding'] .open-ear {
+  [data-pose='hiding'] .long-ear {
     animation: listen 1.7s 0.6s ease-in-out infinite;
   }
   @keyframes listen {
@@ -371,13 +380,23 @@ body {
     from { transform: rotate(24deg); }
     to { transform: rotate(-24deg); }
   }
-  .open-ear {
-    transition:
-      transform 0.7s 0.25s cubic-bezier(0.3, 1.5, 0.5, 1),
-      opacity 0.15s 0.25s;
+  /* Clicked, it stands still and turns its head to whoever clicked. */
+  .marten[data-looking='true'],
+  .marten[data-looking='true'] .marten-body {
+    animation-play-state: paused;
   }
-  .resting-ear {
-    transition: opacity 0.2s 0.2s;
+  .marten[data-looking='true'] .marten-leg {
+    animation: none;
+  }
+  .marten-side, .marten-front {
+    transition: opacity 0.15s, transform 0.25s;
+  }
+  .marten[data-looking='true'] .marten-front {
+    animation: tilt 2.4s 0.7s ease-in-out;
+  }
+  @keyframes tilt {
+    0%, 100% { transform: none; }
+    25%, 70% { transform: rotate(-9deg); }
   }
 
   .bats-flying .wing {

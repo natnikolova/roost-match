@@ -28,12 +28,11 @@ export function App() {
   const hole = useRef<SVGCircleElement>(null)
   const { woken, flight, hunting, disturb, celebrate, stopHunting, settle } = useBats()
   useEffect(stopHunting, [result, stopHunting])
-  const awake: [boolean, boolean] = [woken || trees !== null, woken || prfs !== null]
   const disturbBats = () => {
-    if (!owl) disturb(awake[0] && awake[1])
+    if (!owl) disturb()
   }
   // It only comes when there are bats at home to hide from it.
-  const owl = useVisits({ first: [25, 40], between: [50, 110], lasts: 8.4, welcome: flight === null })
+  const [owl] = useVisits({ first: [25, 40], between: [50, 110], lasts: 8.4, welcome: flight === null })
 
   // The picker goes away while its choices are used, so the keyboard carries on from the result.
   const resultArea = useRef<HTMLDivElement>(null)
@@ -89,7 +88,6 @@ export function App() {
               <FilePicker
                 label="Select tree data"
                 file={trees}
-                onPress={disturbBats}
                 onSelect={(file) => {
                   setTrees(file)
                   forgetChoices('trees')
@@ -98,7 +96,6 @@ export function App() {
               <FilePicker
                 label="Select PRF data"
                 file={prfs}
-                onPress={disturbBats}
                 onSelect={(file) => {
                   setPrfs(file)
                   forgetChoices('prfs')
@@ -120,7 +117,7 @@ export function App() {
         </div>
         <div className="rail">
           <OldTree
-            awake={awake}
+            awake={woken}
             flown={flight !== null}
             hiding={owl !== null}
             hole={hole}
