@@ -45,7 +45,7 @@ const FIELDS_WITHOUT_A_COLUMN = [
   'dateRecorded',
 ]
 
-type FieldHeadings = Record<string, string[]>
+export type FieldHeadings = Record<string, string[]>
 type FieldRecord<Fields extends FieldHeadings> = Record<keyof Fields, Cell> &
   Flagged & {
     /** The row's number in the spreadsheet. */
@@ -81,13 +81,21 @@ export function headingsNotFound<Fields extends FieldHeadings>(
   fields: Fields,
   columns: RecognisedColumns<Fields>,
 ): string[] {
-  return Object.entries(fields)
-    .filter(([field]) => columns[field] === undefined && !FIELDS_WITHOUT_A_COLUMN.includes(field))
-    .flatMap(([, [preferred]]) => preferred ?? [])
+  return fieldsNotFound(fields, columns).flatMap((field) => fields[field]?.[0] ?? [])
+}
+
+/** The fields that All GLTA shows but the file doesn't have. */
+export function fieldsNotFound<Fields extends FieldHeadings>(
+  fields: Fields,
+  columns: RecognisedColumns<Fields>,
+): string[] {
+  return Object.keys(fields).filter(
+    (field) => columns[field] === undefined && !FIELDS_WITHOUT_A_COLUMN.includes(field),
+  )
 }
 
 /** Headings match on their letters and digits alone, so "DBH_cm *" is the same as "dbh cm". */
-function comparableHeading(heading: string): string {
+export function comparableHeading(heading: string): string {
   return heading.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
 }
 

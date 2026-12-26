@@ -1,5 +1,6 @@
 import { madeUpExcelFile, type MadeUpRow } from '../samples/files.ts'
 import { processSurvey, type SurveyResult } from '../src/processSurvey.ts'
+import type { ColumnChoices } from '../src/reading/columnsToPick.ts'
 
 /** Somewhere for trees to be, for tests that aren't about positions. */
 const SOMEWHERE = { Easting: 400000, Northing: 300000 }
@@ -15,12 +16,17 @@ export async function processRows(trees: MadeUpRow[], prfs: MadeUpRow[]): Promis
   )
 }
 
-/** The same, but with only the columns given. */
-export async function processRowsAsGiven(trees: MadeUpRow[], prfs: MadeUpRow[]): Promise<SurveyResult> {
-  return processSurvey({
+/** The same, but with only the columns given, and with any columns that the user chose by hand. */
+export async function processRowsAsGiven(
+  trees: MadeUpRow[],
+  prfs: MadeUpRow[],
+  choices?: ColumnChoices,
+): Promise<SurveyResult> {
+  const files = {
     trees: await madeUpExcelFile('trees.xlsx', trees),
     prfs: await madeUpExcelFile('prfs.xlsx', prfs),
-  })
+  }
+  return processSurvey(files, choices)
 }
 
 export function finished(result: SurveyResult) {

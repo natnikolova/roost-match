@@ -161,7 +161,7 @@ test('stops when the file has no pair of coordinate columns, and lists the headi
   const result = await processTrees([{ Easting: 325183, Y: 673539, Latitude: 55.9 }])
 
   expect(stopped(result)).toEqual([
-    'trees.xlsx has no pair of coordinate columns, which say where the trees are in British National Grid. Rename the right columns to Easting and Northing, or to X and Y. Headings found: OBJECTID, GlobalID, Easting, Y, Latitude.',
+    'trees.xlsx has no pair of coordinate columns, which say where the trees are in British National Grid. Choose the right columns. Headings found: OBJECTID, GlobalID, Easting, Y, Latitude.',
   ])
 })
 

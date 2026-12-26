@@ -20,6 +20,16 @@ export interface Table {
   rows: TableRow[]
 }
 
+/** What to call a column on screen: its heading or, without one, its letter in Excel. */
+export function columnName(table: Table, column: number): string {
+  return table.headings[column]?.trim() || `Column ${columnLetters(column)} (no heading)`
+}
+
+function columnLetters(column: number): string {
+  const before = column < 26 ? '' : columnLetters(Math.floor(column / 26) - 1)
+  return before + String.fromCharCode(65 + (column % 26))
+}
+
 export interface TableRow {
   /** The row's number in the spreadsheet, for pointing the user to it. */
   number: number

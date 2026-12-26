@@ -19,6 +19,8 @@ Target browsers: Chrome and Edge on a computer.
 - Easting/Northing is used when the file has both columns, otherwise X/Y. The app says which pair it used.
 - A tree with a blank Easting or Northing uses its X/Y instead. The row is not flagged.
 - If no pair is recognised, the app stops, lists the headings it found, and offers the column picker.
+- Columns that aren't recognised can be picked from a list of the file's columns, each with a few sample values. GlobalID, GlobalIDLinkSite and the coordinate pair have to be picked before anything can be exported. The rest can be left blank.
+- Picked coordinates get the same checks as recognised ones. Picks are forgotten when that file is replaced. The tree file's own `GlobalIDLinkSite` is never offered.
 - If the values look like latitude/longitude, the app stops and says British National Grid is needed. That takes more than half of the trees; fewer are flagged one by one as outside GB.
 - Coordinates can be numbers or text, with spaces or with commas between thousands. A tree whose coordinates can't be read as numbers is flagged with what was typed.
 

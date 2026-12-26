@@ -13,6 +13,12 @@ import { summariseTrees, type TreeSummary } from './pipeline/treeSummaries.ts'
 import { addPrfsToTreesWithout } from './pipeline/treesWithoutPrfs.ts'
 import { coordinatePairsIn, headingsOf } from './reading/coordinateColumns.ts'
 import {
+  prfColumnsToPick,
+  treeColumnsToPick,
+  type ColumnChoices,
+  type ColumnsToPick,
+} from './reading/columnsToPick.ts'
+import {
   headingsNotFound,
   PRF_FIELDS,
   recogniseColumns,
@@ -20,7 +26,7 @@ import {
   TREE_FIELDS,
   type Tree,
 } from './reading/fields.ts'
-import { readTable, UnusableFileError, type SourceFile, type Table } from './reading/readTable.ts'
+import { columnName, readTable, UnusableFileError, type SourceFile, type Table } from './reading/readTable.ts'
 
 export interface SurveyFiles {
   trees: SourceFile
@@ -48,50 +54,90 @@ export interface FinishedSurvey {
   notices: string[]
   /** Columns of All GLTA that neither file has under any known heading. */
   columnsNotFound: string[]
+  /** For each file, what can be picked by hand. Files with nothing to pick are left out. */
+  columnsToPick: ColumnsToPick[]
 }
 
-export type SurveyResult =
-  | FinishedSurvey
-  /** Nothing can be exported until every error is fixed. Each one says what to fix. */
-  | { ok: false; errors: string[] }
+/** Nothing can be exported until every error is fixed. */
+export interface StoppedSurvey {
+  ok: false
+  /** Each one says what to fix. */
+  errors: string[]
+  /** As in `FinishedSurvey`. Empty when a file can't be read. */
+  columnsToPick: ColumnsToPick[]
+}
 
-/** The app's one entry point for processing: two files in, the finished All GLTA rows out. */
-export async function processSurvey(files: SurveyFiles): Promise<SurveyResult> {
+export type SurveyResult = FinishedSurvey | StoppedSurvey
+
+/**
+ * The app's one entry point for processing: two files in, the finished All GLTA rows out. `choices`
+ * are for columns that weren't recognised, from the `columnsToPick` of an earlier result.
+ */
+export async function processSurvey(files: SurveyFiles, choices: ColumnChoices = {}): Promise<SurveyResult> {
   const [treeTable, prfTable] = await Promise.all([tryToRead(files.trees), tryToRead(files.prfs)])
   if (treeTable instanceof UnusableFileError || prfTable instanceof UnusableFileError)
-    return stop([treeTable, prfTable].flatMap((read) => (read instanceof Error ? read.message : [])))
+    return {
+      ok: false,
+      errors: [treeTable, prfTable].flatMap((read) => (read instanceof Error ? read.message : [])),
+      columnsToPick: [],
+    }
 
-  const treeColumns = recogniseColumns(treeTable, TREE_FIELDS)
-  const prfColumns = recogniseColumns(prfTable, PRF_FIELDS)
+  const recognised = {
+    trees: recogniseColumns(treeTable, TREE_FIELDS),
+    prfs: recogniseColumns(prfTable, PRF_FIELDS),
+  }
+  const pairRecognised = coordinatePairsIn(treeTable, recognised.trees).length > 0
+  // From what was recognised, whatever has been picked since, so that a pick can be corrected.
+  const columnsToPick = [
+    treeColumnsToPick(treeTable, recognised.trees, pairRecognised),
+    prfColumnsToPick(prfTable, recognised.prfs),
+  ].filter(({ fields }) => fields.length > 0)
 
+  const { easting, northing } = choices.trees ?? {}
+  const treeColumns = {
+    ...recognised.trees,
+    ...choices.trees,
+    // Picked as a pair, so a half that was recognised doesn't stand in for one that wasn't picked.
+    ...(pairRecognised ? {} : { easting, northing }),
+  }
+  const prfColumns = { ...recognised.prfs, ...choices.prfs }
   const coordinatePairs = coordinatePairsIn(treeTable, treeColumns)
+  const stop = (errors: string[]): StoppedSurvey => ({ ok: false, errors, columnsToPick })
 
   const missingColumns: string[] = []
   if (treeColumns.globalId === undefined)
     missingColumns.push(
-      `${files.trees.name} has no GlobalID column, which links trees to their PRFs. Rename the right column to GlobalID, or check this is the tree file. ${headingsFound(treeTable)}`,
+      `${files.trees.name} has no GlobalID column, which links trees to their PRFs. Choose the right column, or check this is the tree file. ${headingsFound(treeTable)}`,
     )
   if (coordinatePairs.length === 0)
     missingColumns.push(
-      `${files.trees.name} has no pair of coordinate columns, which say where the trees are in British National Grid. Rename the right columns to Easting and Northing, or to X and Y. ${headingsFound(treeTable)}`,
+      `${files.trees.name} has no pair of coordinate columns, which say where the trees are in British National Grid. Choose the right columns. ${headingsFound(treeTable)}`,
     )
   if (prfColumns.linkedTreeId === undefined)
     missingColumns.push(
-      `${files.prfs.name} has no GlobalIDLinkSite column, which links PRFs to their trees. Rename the right column to GlobalIDLinkSite, or check this is the PRF file. ${headingsFound(prfTable)}`,
+      `${files.prfs.name} has no GlobalIDLinkSite column, which links PRFs to their trees. Choose the right column, or check this is the PRF file. ${headingsFound(prfTable)}`,
     )
   if (missingColumns.length > 0) return stop(missingColumns)
+
+  if (easting !== undefined && easting === northing)
+    return stop([
+      `The ${columnName(treeTable, easting)} column is chosen for both easting and northing. Choose a different column for one of them.`,
+    ])
 
   const trees = toRecords(treeTable, TREE_FIELDS, treeColumns)
   const prfs = toRecords(prfTable, PRF_FIELDS, prfColumns)
 
   const repeatedTrees = findRepeatedTrees(trees)
+  const pickedId = choices.trees?.globalId
+  if (repeatedTrees[0] && pickedId !== undefined)
+    return stop([wrongIdColumnError(columnName(treeTable, pickedId), repeatedTrees[0])])
   if (repeatedTrees.length > 0)
     return stop(repeatedTrees.map((sameId) => repeatedTreeError(files.trees, sameId)))
 
   const pairInDegrees = findPairInDegrees(trees, coordinatePairs)
   if (pairInDegrees)
     return stop([
-      `${files.trees.name}: the ${headingsOf(pairInDegrees)} columns look like latitude/longitude. British National Grid is needed, with positions in metres such as 400000, 300000. Export the trees again in British National Grid.`,
+      `${files.trees.name}: the ${headingsOf(pairInDegrees)} columns look like latitude/longitude. British National Grid is needed, with positions in metres such as 400000, 300000. ${pairRecognised ? 'Export' : 'Choose other columns, or export'} the trees again in British National Grid.`,
     ])
 
   const { matchedTrees, unmatchedPrfs } = matchPrfs(trees, prfs)
@@ -139,11 +185,8 @@ export async function processSurvey(files: SurveyFiles): Promise<SurveyResult> {
       ...headingsNotFound(fieldsLeftBlank, treeColumns),
       ...headingsNotFound(PRF_FIELDS, prfColumns),
     ],
+    columnsToPick,
   }
-}
-
-function stop(errors: string[]): SurveyResult {
-  return { ok: false, errors }
 }
 
 async function tryToRead(file: SourceFile): Promise<Table | UnusableFileError> {
@@ -164,4 +207,9 @@ const listFormat = new Intl.ListFormat('en-GB')
 function repeatedTreeError(file: SourceFile, trees: Tree[]): string {
   const rows = listFormat.format(trees.map((tree) => String(tree.rowNumber)))
   return `${file.name}: rows ${rows} have the same GlobalID (${trees[0]?.globalId}). Each tree needs its own GlobalID, so remove or correct the repeated tree.`
+}
+
+/** Said once, because a column that isn't a GlobalID can repeat every one of its values. */
+function wrongIdColumnError(column: string, [first, second]: Tree[]): string {
+  return `The ${column} column is chosen for GlobalID, but has the same value on more than one tree, such as rows ${first?.rowNumber} and ${second?.rowNumber} (${first?.globalId}). Each tree needs its own GlobalID, so choose a different column, or correct the repeated trees.`
 }

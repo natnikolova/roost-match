@@ -1,5 +1,5 @@
 import type { RecognisedColumns } from './fields.ts'
-import type { Table } from './readTable.ts'
+import { columnName, type Table } from './readTable.ts'
 
 /** The headings that coordinates go by, best first. */
 export const COORDINATE_FIELDS = {
@@ -37,8 +37,7 @@ export function coordinatePairsIn(
     const across = columns[pair.across]
     const up = columns[pair.up]
     if (across === undefined || up === undefined) return []
-    const headingOf = (column: number) => (table.headings[column] ?? '').trim()
-    return { ...pair, headings: [headingOf(across), headingOf(up)] }
+    return { ...pair, headings: [columnName(table, across), columnName(table, up)] }
   })
 }
 
