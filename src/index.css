@@ -246,6 +246,10 @@ body {
 .folded-fingers { fill: none; stroke: #937459; stroke-width: 1.5; stroke-linecap: round; }
 
 .long-ear { transform-origin: 8px -10px; }
+.bat-head { transform-origin: 0 14px; }
+.wing-at-rest { transform-origin: 25px 15px; }
+.eyelids { transform-origin: 0 -1.5px; }
+.yawn { fill: #4a2320; transform: scale(0); transform-origin: 0 12px; }
 .open-eyes { opacity: 0; }
 /* Asleep, it is lower in the hole. */
 .roosting-bat { transform: translateY(12px); }
@@ -310,6 +314,83 @@ body {
   .roosting-bat[data-pose='hiding'] {
     transition: transform 0.3s ease-in;
   }
+  /*
+   * Awake, each has 20 seconds of small doings: the first tilts its head and shuffles its wings, the
+   * second yawns, and halfway through they turn to each other. All are still again before the end,
+   * which is when they nod off, so that nothing jumps.
+   */
+  [data-pose='awake'] :is(.bat-head, .long-ear, .wing-at-rest, .snout, .open-eyes, .eyelids, .yawn) {
+    animation-duration: 20s;
+    animation-timing-function: ease-in-out;
+  }
+  .roost > :first-child [data-pose='awake'] {
+    .bat-head { animation-name: tilt-and-turn; }
+    .open-eyes { animation-name: glance; }
+    .eyelids { animation-name: blink; }
+    .snout { animation-name: sniff; }
+    .wing-at-rest { animation-name: shuffle; }
+    .long-ear { animation-name: flick; }
+    .long-ear[data-side='left'] { animation-delay: 2.3s; }
+  }
+  .roost > :last-child [data-pose='awake'] {
+    .bat-head { animation-name: yawn-and-turn; }
+    .open-eyes { animation-name: glance-back; }
+    .eyelids { animation-name: blink-and-squint; }
+    .snout { animation-name: sniff; animation-delay: 3.4s; }
+    .yawn { animation-name: yawn; }
+    .long-ear { animation-name: flick; animation-delay: 1.2s; }
+    .long-ear[data-side='left'] { animation-delay: 3.7s; }
+  }
+  /* One second is 5%. */
+  @keyframes tilt-and-turn {
+    0%, 9%, 25%, 40%, 57%, 74%, 90%, 100% { transform: none; }
+    12%, 21% { transform: rotate(-9deg); }
+    44%, 53% { transform: translateX(2px) rotate(8deg); }
+    78%, 86% { transform: translateY(-3px) rotate(-3deg); }
+  }
+  @keyframes yawn-and-turn {
+    0%, 13%, 27%, 43%, 60%, 70%, 84%, 100% { transform: none; }
+    17%, 23% { transform: translateY(-2.5px) rotate(4deg); }
+    47%, 56% { transform: translateX(-2px) rotate(-8deg); }
+    73%, 80% { transform: rotate(7deg); }
+  }
+  @keyframes glance {
+    0%, 28%, 38%, 58%, 100% { transform: none; }
+    30%, 35% { transform: translateX(-2.2px); }
+    42%, 54% { transform: translateX(2.4px); }
+  }
+  @keyframes glance-back {
+    0%, 30%, 41%, 61%, 86%, 100% { transform: none; }
+    32%, 38% { transform: translateX(2.2px); }
+    45%, 57% { transform: translateX(-2.4px); }
+    74%, 82% { transform: translateY(-1.4px); }
+  }
+  @keyframes blink {
+    0%, 7%, 8.4%, 9.8%, 26%, 27.4%, 48%, 49.4%, 68%, 69.4%, 88%, 89.4%, 100% { transform: none; }
+    7.7%, 9.1%, 26.7%, 48.7%, 68.7%, 88.7% { transform: scaleY(0.08); }
+  }
+  @keyframes blink-and-squint {
+    0%, 6%, 7.4%, 13%, 26%, 40%, 41.4%, 51%, 52.4%, 53.8%, 64%, 65.4%, 85%, 86.4%, 100% { transform: none; }
+    6.7%, 40.7%, 51.7%, 53.1%, 64.7%, 85.7% { transform: scaleY(0.08); }
+    17%, 23% { transform: scaleY(0.2); }
+  }
+  @keyframes yawn {
+    0%, 14%, 25%, 100% { transform: scale(0); }
+    18%, 22% { transform: none; }
+  }
+  @keyframes sniff {
+    0%, 32%, 33.6%, 35.2%, 36.8%, 62%, 63.6%, 65.2%, 100% { transform: none; }
+    32.8%, 34.4%, 36%, 62.8%, 64.4% { transform: translateY(-1.1px); }
+  }
+  @keyframes shuffle {
+    0%, 60%, 62%, 64%, 67%, 100% { transform: none; }
+    61%, 63%, 65% { transform: rotate(-5deg); }
+  }
+  @keyframes flick {
+    0%, 15%, 17%, 19%, 45%, 47%, 71%, 73%, 75%, 100% { transform: none; }
+    16%, 18%, 46%, 72%, 74% { transform: rotate(8deg); }
+  }
+
   [data-pose='hiding'] .open-eyes {
     animation: look-around 2.6s 0.5s ease-in-out infinite;
   }

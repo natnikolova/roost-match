@@ -11,7 +11,10 @@ export interface Flight {
 export const RESIDENTS = 2
 /** How many pour out when a file has been saved. */
 const COLONY = 9
-/** Left alone for this long after being woken, they nod off again. In milliseconds. */
+/**
+ * Left alone for this long after being woken, they nod off again. In milliseconds. What they do
+ * meanwhile, in index.css, is timed to be over by then.
+ */
 const STAY_AWAKE = 20_000
 
 /** What the bats in the knot-hole are up to. */
