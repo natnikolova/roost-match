@@ -20,10 +20,12 @@ export function isEmpty(cell: Cell): boolean {
 export interface Table {
   headings: string[]
   rows: TableRow[]
+  /** What to say on screen about how the file was read. */
+  notices: string[]
 }
 
 /** What to call a column on screen: its heading or, without one, its letter in Excel. */
-export function columnName(table: Table, column: number): string {
+export function columnName(table: Pick<Table, 'headings'>, column: number): string {
   return table.headings[column]?.trim() || `Column ${columnLetters(column)} (no heading)`
 }
 

@@ -1,5 +1,7 @@
 import { readSheet } from 'read-excel-file/universal-single-thread'
 import { rowsNumbered } from '../wording.ts'
+import type { FileKind } from './columnsToPick.ts'
+import { findHeadingRow, headingsIn } from './headingRow.ts'
 import { readCsv } from './readCsv.ts'
 import {
   isEmpty,
@@ -11,16 +13,25 @@ import {
 } from './readTable.ts'
 
 /** Reads a file into headings and rows, or throws an `UnusableFileError` that says what to do. */
-export async function openTable(file: SourceFile): Promise<Table> {
-  const [headingRow, ...rows] = (await readCells(file))
+export async function openTable(file: SourceFile, kind: FileKind): Promise<Table> {
+  const filledIn = (await readCells(file))
     .map((cells, index): TableRow => ({ number: index + 1, cells }))
     .filter(({ cells }) => cells.some((cell) => cell !== null))
+  const headingRow = findHeadingRow(filledIn, kind)
   if (!headingRow)
     throw new UnusableFileError(
       `${file.name} is empty. Check it is the right file, or export it again.`,
     )
+  const rows = filledIn.filter(({ number }) => number > headingRow.number)
   if (isCsv(file)) checkRowLengths(file, headingRow, rows)
-  return { headings: headingRow.cells.map((heading) => String(heading ?? '')), rows }
+  return { headings: headingsIn(headingRow), rows, notices: describeHeadingRow(file, headingRow, filledIn) }
+}
+
+function describeHeadingRow(file: SourceFile, headingRow: TableRow, filledIn: TableRow[]): string[] {
+  if (headingRow === filledIn[0]) return []
+  return [
+    `The headings of ${file.name} were found in row ${headingRow.number}. The rows above it are left out.`,
+  ]
 }
 
 function isCsv(file: SourceFile): boolean {

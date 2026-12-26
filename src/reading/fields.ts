@@ -69,11 +69,19 @@ export function recogniseColumns<Fields extends FieldHeadings>(
   table: Table,
   fields: Fields,
 ): RecognisedColumns<Fields> {
-  const headings = table.headings.map(comparableHeading)
+  return matchHeadings(table.headings, fields)
+}
+
+/** Finds the column of each field by its heading alone, whatever is in it. */
+export function matchHeadings<Fields extends FieldHeadings>(
+  headings: string[],
+  fields: Fields,
+): RecognisedColumns<Fields> {
+  const inFile = headings.map(comparableHeading)
   const columns: RecognisedColumns<Fields> = {}
   for (const field of Object.keys(fields) as (keyof Fields & string)[]) {
-    const heading = fields[field]?.map(comparableHeading).find((name) => headings.includes(name))
-    if (heading !== undefined) columns[field] = headings.indexOf(heading)
+    const heading = fields[field]?.map(comparableHeading).find((name) => inFile.includes(name))
+    if (heading !== undefined) columns[field] = inFile.indexOf(heading)
   }
   return columns
 }

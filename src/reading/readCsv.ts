@@ -1,8 +1,14 @@
 import Papa from 'papaparse'
 import { UnusableFileError, type Cell, type SourceFile } from './readTable.ts'
 
+/** A first line such as "sep=;" is for Excel, which doesn't show it or count it as a row. */
+const SEPARATOR_LINE = /^sep=(.)\r?\n/i
+
 export function readCsv(file: SourceFile): Cell[][] {
-  const { data, errors } = Papa.parse<string[]>(decode(file.bytes), {
+  const text = decode(file.bytes)
+  const [separatorLine = '', separator] = SEPARATOR_LINE.exec(text) ?? []
+  const { data, errors } = Papa.parse<string[]>(text.slice(separatorLine.length), {
+    delimiter: separator,
     delimitersToGuess: [',', ';', '\t'],
   })
   const badQuote = errors.find(({ type }) => type === 'Quotes')

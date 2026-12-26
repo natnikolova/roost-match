@@ -17,6 +17,7 @@ import {
   treeColumnsToPick,
   type ColumnChoices,
   type ColumnsToPick,
+  type FileKind,
 } from './reading/columnsToPick.ts'
 import {
   headingsNotFound,
@@ -76,7 +77,7 @@ export type SurveyResult = FinishedSurvey | StoppedSurvey
  * are for columns that weren't recognised, from the `columnsToPick` of an earlier result.
  */
 export async function processSurvey(files: SurveyFiles, choices: ColumnChoices = {}): Promise<SurveyResult> {
-  const [treeTable, prfTable] = await Promise.all([tryToRead(files.trees), tryToRead(files.prfs)])
+  const [treeTable, prfTable] = await Promise.all([tryToRead(files.trees, 'trees'), tryToRead(files.prfs, 'prfs')])
   if (treeTable instanceof UnusableFileError || prfTable instanceof UnusableFileError)
     return {
       ok: false,
@@ -143,7 +144,7 @@ export async function processSurvey(files: SurveyFiles, choices: ColumnChoices =
     ])
 
   const { matchedTrees, unmatchedPrfs } = matchPrfs(trees, prfs)
-  const notices: string[] = []
+  const notices = [...treeTable.notices, ...prfTable.notices]
 
   const treesWithoutPrfs = matchedTrees.filter(({ prfs }) => prfs.length === 0).map(({ tree }) => tree)
   if (trees.length > 0 && treesWithoutPrfs.length === trees.length)
@@ -191,9 +192,9 @@ export async function processSurvey(files: SurveyFiles, choices: ColumnChoices =
   }
 }
 
-async function tryToRead(file: SourceFile): Promise<Table | UnusableFileError> {
+async function tryToRead(file: SourceFile, kind: FileKind): Promise<Table | UnusableFileError> {
   try {
-    return await openTable(file)
+    return await openTable(file, kind)
   } catch (error) {
     if (error instanceof UnusableFileError) return error
     throw error

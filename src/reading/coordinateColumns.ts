@@ -26,7 +26,7 @@ export interface CoordinatePair {
 
 /** The pairs with both columns in the file, best first: see docs/adr/0003. Their values are not checked. */
 export function coordinatePairsIn(
-  table: Table,
+  table: Pick<Table, 'headings'>,
   columns: RecognisedColumns<typeof COORDINATE_FIELDS>,
 ): CoordinatePair[] {
   const pairs = [
