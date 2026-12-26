@@ -30,27 +30,42 @@ const SHEET_TAG = /<(?:\w+:)?sheet(?:\s+[\w:]+\s*=\s*(?:"[^"]*"|'[^']*'))*\s*(?:
 
 /**
  * An .xlsx file is a zip of XML files. The library that reads it doesn't say which sheets are
- * hidden, and can't open a workbook that has a chart as a sheet, so those are taken off its list
- * of sheets first.
+ * hidden, can't open a workbook that has a chart as a sheet, and gives error cells such as #N/A as
+ * blank. So the first two are taken off the list of sheets, and errors are turned into text.
  */
 function prepare(bytes: Uint8Array): { prepared: Uint8Array<ArrayBuffer>; hasHiddenSheets: boolean } {
   const files = unzipSync(bytes, { filter: ({ name }) => /\.(xml|rels)$/.test(name) })
   const workbookFile = files[WORKBOOK]
   if (!workbookFile) throw new Error('Not an Excel workbook')
   const links = strFromU8(files['xl/_rels/workbook.xml.rels'] ?? new Uint8Array())
-  const charts = (links.match(/<(?:\w+:)?Relationship\s[^>]*>/g) ?? [])
-    .filter((link) => /\/(chart|dialog|xlMacro|xlIntlMacro)sheet$/i.test(attribute(link, 'Type') ?? ''))
-    .map((link) => attribute(link, 'Id'))
+  const parts = (links.match(/<(?:\w+:)?Relationship\s[^>]*>/g) ?? []).map((link) => ({
+    id: attribute(link, 'Id'),
+    type: attribute(link, 'Type')?.split('/').at(-1) ?? '',
+    path: pathInFile(attribute(link, 'Target') ?? ''),
+  }))
+  const notTables = parts.filter(({ type }) => /.sheet$/i.test(type) && type !== 'worksheet')
 
   let hasHiddenSheets = false
   const workbook = strFromU8(workbookFile).replace(SHEET_TAG, (tag) => {
     const hidden = /^(very)?hidden$/i.test(attribute(tag, 'state') ?? '')
     hasHiddenSheets ||= hidden
-    return hidden || charts.includes(attribute(tag, '\\w+:id')) ? '' : tag
+    return hidden || notTables.some(({ id }) => id === attribute(tag, '\\w+:id')) ? '' : tag
   })
+  for (const { type, path } of parts) {
+    const sheet = type === 'worksheet' ? files[path] : undefined
+    if (sheet) files[path] = strToU8(strFromU8(sheet).replace(ERROR_CELL, '$1"str"'))
+  }
+
   // Not compressed, because it is only read once, right away.
   const prepared = zipSync({ ...files, [WORKBOOK]: strToU8(workbook) }, { level: 0 })
   return { prepared, hasHiddenSheets }
+}
+
+/** The start of a cell with an error, up to its type. */
+const ERROR_CELL = /(<(?:\w+:)?c\s(?:[^>]*\s)?t=)["']e["']/g
+
+function pathInFile(target: string): string {
+  return target.startsWith('/') ? target.slice(1) : `xl/${target}`
 }
 
 function attribute(tag: string, name: string): string | undefined {

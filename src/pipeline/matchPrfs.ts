@@ -1,5 +1,5 @@
 import type { Prf, Tree } from '../reading/fields.ts'
-import { isMissing, type Cell } from '../reading/readTable.ts'
+import { isExcelError, isMissing, type Cell } from '../reading/readTable.ts'
 
 export interface MatchedTree {
   tree: Tree
@@ -34,12 +34,12 @@ export function findRepeatedTrees(trees: Tree[]): Tree[][] {
 
 /**
  * GIS tools write the same GlobalID in either case, with or without braces.
- * A missing ID is null, so that it never equals another missing ID.
+ * A missing ID, or an Excel error instead of one, is null, so that it never equals another.
  */
 function comparableId(id: Cell): string | null {
   const text = String(id ?? '')
     .replace(/[{}]/g, '')
     .trim()
     .toLowerCase()
-  return isMissing(text) ? null : text
+  return isMissing(text) || isExcelError(text) ? null : text
 }

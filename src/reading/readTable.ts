@@ -16,6 +16,13 @@ export function isEmpty(cell: Cell): boolean {
   return cell === null || String(cell).trim() === ''
 }
 
+/** Whether the cell holds an error, such as #N/A from a failed lookup, instead of a value. */
+export function isExcelError(cell: Cell): boolean {
+  return /^#(N\/A|REF!|VALUE!|DIV\/0!|NAME\?|NUM!|NULL!|SPILL!|CALC!|FIELD!|BLOCKED!|CONNECT!|UNKNOWN!|BUSY!|GETTING_DATA)$/i.test(
+    String(cell ?? '').trim(),
+  )
+}
+
 /** A file's cells, exactly as exported: one heading row, then the data rows. */
 export interface Table {
   /** What to call it in a message: the file's name, with the sheet's where there are several. */

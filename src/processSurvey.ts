@@ -1,5 +1,6 @@
 import { flagDistantTrees } from './pipeline/distantTrees.ts'
 import { letterPrfs } from './pipeline/featureReferences.ts'
+import { flagExcelErrors } from './pipeline/excelErrors.ts'
 import { groupFlags, type FlagGroup } from './pipeline/flags.ts'
 import { findRepeatedTrees, matchPrfs } from './pipeline/matchPrfs.ts'
 import { flagMissingDetails } from './pipeline/missingDetails.ts'
@@ -159,7 +160,8 @@ export async function processSurvey(files: SurveyFiles, choices: ColumnChoices =
     )
 
   letterPrfs(matchedTrees)
-  // Before trees without PRFs get one, because its rating is the tree's own: nothing to compare.
+  // These come before trees without PRFs get one, which copies its details from the tree.
+  flagExcelErrors(matchedTrees)
   flagRatings(matchedTrees)
   addPrfsToTreesWithout(matchedTrees)
 

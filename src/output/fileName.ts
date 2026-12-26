@@ -1,4 +1,5 @@
 import type { OutputRow } from '../pipeline/outputRows.ts'
+import { isExcelError, isMissing } from '../reading/readTable.ts'
 
 /** All GLTA - <Project> - <date>, without an extension. */
 export function fileName(rows: OutputRow[], date: Date): string {
@@ -12,9 +13,8 @@ const LONGEST_PROJECT = 80
 /** Null when no row names a project. */
 function projectName(rows: OutputRow[]): string | null {
   const names = rows
-    .map((row) => String(row.Project ?? ''))
-    .filter((name) => name.trim().toLowerCase() !== '<null>')
-    .map(allowedInFileName)
+    .filter(({ Project }) => !isMissing(Project) && !isExcelError(Project))
+    .map(({ Project }) => allowedInFileName(String(Project)))
     .filter((name) => name !== '')
   if (new Set(names.map((name) => name.toLowerCase())).size > 1) return 'Several projects'
   const [name] = names

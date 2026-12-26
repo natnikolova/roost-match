@@ -1,5 +1,5 @@
 import type { Prf } from '../reading/fields.ts'
-import { isMissing } from '../reading/readTable.ts'
+import { isExcelError, isMissing } from '../reading/readTable.ts'
 import { raiseFlag } from './flags.ts'
 import type { MatchedTree } from './matchPrfs.ts'
 import { dateReaderFor, type DateReader } from './recordedDates.ts'
@@ -29,7 +29,8 @@ const NO_LETTER = ''
 
 /** The letter as it is compared: A and a are the same. */
 function currentLetter(prf: Prf): string {
-  return isMissing(prf.featureReference) ? NO_LETTER : String(prf.featureReference).trim().toLowerCase()
+  const { featureReference } = prf
+  return isMissing(featureReference) || isExcelError(featureReference) ? NO_LETTER : String(featureReference).trim().toLowerCase()
 }
 
 /** Gives each PRF the next letter that isn't taken, starting from a. */
