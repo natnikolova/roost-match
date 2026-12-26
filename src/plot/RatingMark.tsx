@@ -24,7 +24,7 @@ export function RatingKey({ rating }: { rating: Rating | null }) {
 export function Legend() {
   return (
     <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
-      <span className="text-slate-700">Indicative Tree PRF, highest first:</span>
+      <span className="text-ink-soft">Indicative Tree PRF, highest first:</span>
       <ul className="flex flex-wrap gap-x-5 gap-y-1">
         {LEGEND_RATINGS.map((rating) => (
           <li key={String(rating)} className="flex items-center gap-1.5">

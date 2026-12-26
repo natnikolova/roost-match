@@ -94,7 +94,8 @@ const FAR_AWAY = 'Possible recording fault: more than 50 km from the middle of t
 
 /** The OBJECTIDs of the trees flagged as far away. */
 function farAway({ flagGroups }: Survey) {
-  return flagGroups.find(({ type }) => type === FAR_AWAY)?.trees ?? []
+  const trees = flagGroups.find(({ type }) => type === FAR_AWAY)?.trees ?? []
+  return trees.map(({ objectId }) => objectId)
 }
 
 test('flags a tree more than 50 km from the middle of the project, and still numbers it', async () => {

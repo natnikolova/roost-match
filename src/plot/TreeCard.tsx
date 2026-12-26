@@ -23,7 +23,7 @@ export function TreeCard({ tree, samePlace, at, size }: Props) {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute z-10 w-max rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-lg"
+      className="pointer-events-none absolute z-10 w-max rounded-sm border border-rule bg-white px-3 py-2 text-sm text-ink shadow-lg"
       style={{
         maxWidth: Math.min((onLeft ? at.x : size.width - at.x) - GAP, 280),
         ...(onLeft ? { right: size.width - at.x + GAP } : { left: at.x + GAP }),
@@ -31,7 +31,7 @@ export function TreeCard({ tree, samePlace, at, size }: Props) {
       }}
     >
       <p className="text-base font-semibold">{tree.proposedTreeId}</p>
-      <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 [&_dd]:font-medium [&_dd]:break-words [&_dt]:text-slate-600">
+      <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 [&_dd]:font-medium [&_dd]:break-words [&_dt]:text-ink-soft">
         <dt>Tree ID</dt>
         <dd>{shown(tree.treeId)}</dd>
         <dt>OBJECTID</dt>

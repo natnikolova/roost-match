@@ -111,9 +111,9 @@ test('checks coordinates in picked columns the same way as in recognised ones', 
   ])
   expect(flagGroups).toEqual(
     expect.arrayContaining([
-      { type: 'Tree outside of GB', rows: 1, trees: ['2'] },
-      { type: "Coordinates can't be read", rows: 1, trees: ['3'] },
-      { type: 'Missing coordinates', rows: 1, trees: ['4'] },
+      { type: 'Tree outside of GB', rows: 1, trees: [expect.objectContaining({ objectId: '2' })] },
+      { type: "Coordinates can't be read", rows: 1, trees: [expect.objectContaining({ objectId: '3' })] },
+      { type: 'Missing coordinates', rows: 1, trees: [expect.objectContaining({ objectId: '4' })] },
     ]),
   )
 })

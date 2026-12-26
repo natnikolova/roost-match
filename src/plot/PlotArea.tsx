@@ -225,7 +225,7 @@ export function PlotArea({ trees }: { trees: PlacedTree[] }) {
           role="group"
           aria-label="Trees by position, north at the top"
           aria-describedby="tree-plot-help"
-          className="block h-[clamp(22rem,65vh,40rem)] w-full cursor-grab touch-pan-y rounded border border-slate-300 select-none active:cursor-grabbing"
+          className="block h-[clamp(20rem,58vh,38rem)] w-full cursor-grab touch-pan-y rounded-sm border border-rule select-none active:cursor-grabbing"
           style={{ background: PLOT_COLOURS.panel }}
           onKeyDown={onKeyDown}
           // Focus is given to the nearest tree on release instead, and not at all after a drag.
@@ -294,11 +294,11 @@ export function PlotArea({ trees }: { trees: PlacedTree[] }) {
       </div>
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <ScaleBar metresPerPixel={metresPerPixel} />
-        <p className="text-sm text-slate-700">
+        <p className="text-sm text-ink-soft">
           {unlabelled > 0 && `${unlabelled} of the ${inView.length} trees in view have no room for a label: zoom in to see more.`}
         </p>
       </div>
-      <p id="tree-plot-help" className="text-sm text-slate-600">
+      <p id="tree-plot-help" className="text-sm text-ink-soft">
         Point at a tree for its details. Drag to move, and hold Ctrl (⌘ on a Mac) while scrolling to
         zoom. On the keyboard, press Tab to reach a tree, the arrow keys for the next or previous one, +
         and − to zoom, and Shift with the arrow keys to move.
@@ -311,7 +311,7 @@ function PlotButton({ onClick, children }: { onClick: () => void; children: Reac
   return (
     <button
       type="button"
-      className="rounded-md border border-teal-800 bg-white px-3 py-1.5 text-sm font-medium text-teal-900 hover:bg-teal-50"
+      className="button button-small"
       onClick={onClick}
     >
       {children}

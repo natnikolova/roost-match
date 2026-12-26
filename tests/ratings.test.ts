@@ -51,8 +51,8 @@ test("flags every row of a tree whose own rating differs from its features', wit
   const flag = 'Rating typed on the tree differs: "PRF-I"'
   expect(column(result, 'Missing information')).toEqual([flag, flag])
   expect(column(result, 'Indicative Tree PRF')).toEqual(['PRF-M', 'PRF-M'])
-  expect(finished(result).flagGroups).toEqual([
-    { type: 'Rating typed on the tree differs', rows: 2, trees: ['7'] },
+  expect(finished(result).flagGroups).toMatchObject([
+    { type: 'Rating typed on the tree differs', rows: 2, trees: [{ objectId: '7' }] },
   ])
 })
 

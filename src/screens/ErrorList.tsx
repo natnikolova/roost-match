@@ -1,8 +1,10 @@
 export function ErrorList({ errors }: { errors: string[] }) {
   return (
-    <section role="alert" className="rounded-lg border border-red-300 bg-red-50 p-4 text-red-900">
-      <h2 className="font-semibold">These files can't be matched yet</h2>
-      <ul className="mt-2 list-disc space-y-1 pl-5 break-words">
+    <section role="alert" className="paper border-t-8 border-berry p-5 xl:p-6">
+      <h2 className="font-display text-3xl leading-none font-bold text-berry">
+        These files can't be matched yet
+      </h2>
+      <ul className="mt-3 max-w-[80ch] list-disc space-y-2 pl-5 break-words marker:text-berry">
         {errors.map((error) => (
           <li key={error}>{error}</li>
         ))}

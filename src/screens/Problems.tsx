@@ -9,14 +9,18 @@ export function Problems({ survey, picking }: { survey: StoppedSurvey; picking: 
     .map((toPick) => ({ ...toPick, fields: toPick.fields.filter(({ required }) => required) }))
     .filter(({ fields }) => fields.length > 0)
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <ErrorList errors={survey.errors} />
       {neededColumns.length > 0 && (
-        <ColumnPicker title="Choose the missing columns" columnsToPick={neededColumns} {...picking}>
-          <p className="mt-1 text-sm">
+        <section aria-labelledby="missing-columns" className="paper p-5 xl:p-6">
+          <h2 id="missing-columns" className="font-display text-2xl leading-none font-bold">
+            Choose the missing columns
+          </h2>
+          <p className="mt-2 text-ink-soft">
             Each column is listed with a few of its values. Your file isn't changed.
           </p>
-        </ColumnPicker>
+          <ColumnPicker title="Choose the missing columns" columnsToPick={neededColumns} {...picking} />
+        </section>
       )}
     </div>
   )

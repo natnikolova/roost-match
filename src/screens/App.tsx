@@ -1,10 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ColumnChoices, FileKind } from '../reading/columnsToPick.ts'
 import type { SourceFile } from '../reading/readTable.ts'
+import { Dusk } from '../scene/Dusk.tsx'
+import { Emergence } from '../scene/Emergence.tsx'
+import { OldTree } from '../scene/OldTree.tsx'
 import type { ColumnPicking } from './ColumnPicker.tsx'
 import { FilePicker } from './FilePicker.tsx'
+import { Matching } from './Matching.tsx'
 import { Problems } from './Problems.tsx'
 import { Review } from './Review.tsx'
+import { SaveControls, type OutputChoices } from './SaveControls.tsx'
+import { StepHeading } from './Step.tsx'
+import { StepsToCome } from './StepsToCome.tsx'
 import { useSurvey } from './useSurvey.ts'
 
 export function App() {
@@ -12,7 +19,15 @@ export function App() {
   const [prfs, setPrfs] = useState<SourceFile | null>(null)
   const [selected, setSelected] = useState<ColumnChoices>({})
   const [choices, setChoices] = useState<ColumnChoices>({})
+  // Kept here so that they outlast the files: the next survey usually goes to the same place.
+  const [output, setOutput] = useState<OutputChoices>({ folder: null, format: 'xlsx' })
   const result = useSurvey(trees, prfs, choices)
+
+  const hole = useRef<SVGCircleElement>(null)
+  /** How many times the bats have flown, and whether they are still out. */
+  const [flight, setFlight] = useState(0)
+  const [batsOut, setBatsOut] = useState(false)
+  useEffect(() => setBatsOut(false), [result])
 
   // The picker goes away while its choices are used, so the keyboard carries on from the result.
   const resultArea = useRef<HTMLDivElement>(null)
@@ -40,42 +55,78 @@ export function App() {
     },
   }
 
+  const canSave = result?.ok === true && result.rows.length > 0
+
   return (
-    <main className="mx-auto max-w-7xl space-y-6 p-6 text-slate-900">
-      <header>
-        <h1 className="text-2xl font-semibold">Roost Match</h1>
-        <p className="mt-1 text-slate-700">
-          Matches surveyed trees to their PRFs. Your files stay on this computer.
-        </p>
-      </header>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FilePicker
-          label="Select tree data"
-          file={trees}
-          onSelect={(file) => {
-            setTrees(file)
-            forgetChoices('trees')
-          }}
-        />
-        <FilePicker
-          label="Select PRF data"
-          file={prfs}
-          onSelect={(file) => {
-            setPrfs(file)
-            forgetChoices('prfs')
-          }}
-        />
-      </div>
-      {trees && prfs && !result && <p role="status">Matching…</p>}
-      {result && (
-        <div ref={resultArea} tabIndex={-1} role="region" aria-label="Result" className="outline-none">
-          {result.ok ? (
-            <Review survey={result} picking={picking} />
-          ) : (
-            <Problems survey={result} picking={picking} />
+    <>
+      <Dusk batsOut={batsOut} />
+      <main className="page">
+        <div className="sheets @container mx-auto w-full max-w-[112rem] space-y-5 px-5 pb-10 xl:px-8">
+          {canSave && (
+            <a
+              href="#save"
+              className="button button-main fixed top-3 left-3 z-40 not-focus:sr-only"
+            >
+              Skip to saving
+            </a>
+          )}
+          <header className="max-w-xl pt-6 pb-1">
+            <h1 className="font-display text-6xl leading-none font-bold xl:text-7xl">Roost Match</h1>
+            <p className="mt-2 text-lg text-balance text-mist">
+              Matches surveyed trees to their PRFs in one spreadsheet. Your files stay on this
+              computer.
+            </p>
+          </header>
+          <section aria-labelledby="step-1" className="space-y-3">
+            <StepHeading number={1} title="Files" />
+            <div className="grid gap-5 @2xl:grid-cols-2">
+              <FilePicker
+                label="Select tree data"
+                file={trees}
+                onSelect={(file) => {
+                  setTrees(file)
+                  forgetChoices('trees')
+                }}
+              />
+              <FilePicker
+                label="Select PRF data"
+                file={prfs}
+                onSelect={(file) => {
+                  setPrfs(file)
+                  forgetChoices('prfs')
+                }}
+              />
+            </div>
+          </section>
+          {!(trees && prfs) && <StepsToCome />}
+          {trees && prfs && !result && <Matching />}
+          {result && (
+            <div ref={resultArea} tabIndex={-1} role="region" aria-label="Result" className="outline-none">
+              {result.ok ? (
+                <Review survey={result} picking={picking} />
+              ) : (
+                <Problems survey={result} picking={picking} />
+              )}
+            </div>
           )}
         </div>
-      )}
-    </main>
+        <div className="rail">
+          <OldTree awake={[trees !== null, prfs !== null]} flown={batsOut} hole={hole} />
+          <div className="rail-gap" />
+          {canSave && (
+            <SaveControls
+              rows={result.rows}
+              output={output}
+              onOutputChange={setOutput}
+              onSaved={() => {
+                setFlight((flights) => flights + 1)
+                setBatsOut(true)
+              }}
+            />
+          )}
+        </div>
+      </main>
+      <Emergence flight={flight} hole={hole} />
+    </>
   )
 }

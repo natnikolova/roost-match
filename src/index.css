@@ -1,1 +1,453 @@
 @import 'tailwindcss';
+@import '@fontsource/grenze/latin-700.css';
+@import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
+
+@theme {
+  --font-sans: 'Atkinson Hyperlegible Next Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Grenze', Georgia, serif;
+
+  /* On the dusk. */
+  --color-moonlight: #f3e9c4;
+  --color-mist: #c9ddd0;
+
+  /* On paper. All text colours are at least 4.5:1 on every paper. */
+  --color-paper: #f3f7ef;
+  --color-paper-shade: #e4ece0;
+  --color-rule: #bccbbd;
+  --color-ink: #10292c;
+  --color-ink-soft: #3b5455;
+  --color-moss: #0f4f4a;
+  --color-moss-dark: #0a3835;
+  --color-leaf: #d8ebcf;
+  --color-berry: #96211f;
+  --color-berry-paper: #fbe9e3;
+  --color-lichen: #6b4700;
+  --color-lichen-paper: #fbf1cf;
+}
+
+:root {
+  color-scheme: light;
+  --focus: var(--color-moonlight);
+  /** The strip on the right that the old tree stands in. */
+  --rail: clamp(20rem, 24vw, 27rem);
+  /** The old tree's drawing is this size square, with the knot-hole at 62% across and 30% down. */
+  --tree: 122vh;
+  --hole-top: 27vh;
+}
+
+html {
+  background: #0c2b31;
+}
+
+/* On a large monitor everything is a little larger, rather than only wider. */
+@media (width >= 110rem) {
+  html {
+    font-size: 112.5%;
+  }
+}
+
+/* The old tree reaches past the edge of the window. */
+html,
+body {
+  overflow-x: clip;
+}
+
+body {
+  color: var(--color-moonlight);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: #f0cf6c;
+  color: var(--color-ink);
+}
+
+/* ---------- The dusk ---------- */
+
+.dusk {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  background: linear-gradient(#0c2b31, #114046 34%, #1c5455 58%, #2d655f 80%);
+}
+
+.stars {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 60%;
+  fill: #dfe9d2;
+  opacity: 0.75;
+}
+
+.moon {
+  position: absolute;
+  top: 7vh;
+  left: 55vw;
+  width: clamp(5.5rem, 14vh, 10rem);
+}
+.moonshine {
+  position: absolute;
+  top: calc(7vh - 20rem);
+  left: calc(55vw - 20rem);
+  width: calc(40rem + clamp(5.5rem, 14vh, 10rem));
+  height: calc(40rem + clamp(5.5rem, 14vh, 10rem));
+  background: radial-gradient(closest-side, #f3e9c44d 14%, #a9cbb02e 32%, #8fc0a612 60%, transparent);
+}
+
+.woods {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: max(100%, 90rem);
+  max-width: none;
+  transform: translateX(-50%);
+}
+
+.far-bats {
+  opacity: 0;
+}
+.far-bats[data-out='true'] {
+  opacity: 1;
+  transition: opacity 1.2s 3.4s;
+}
+.far-bats > svg {
+  position: absolute;
+}
+.far-bat-1 {
+  top: 11vh;
+  left: calc(55vw - 5rem);
+  width: 4.2rem;
+  rotate: -62deg;
+}
+.far-bat-2 {
+  top: calc(7vh + 2rem);
+  left: calc(55vw + 2.2rem);
+  width: 2.9rem;
+  rotate: 38deg;
+}
+.far-bat-3 {
+  top: 4vh;
+  left: calc(55vw - 9rem);
+  width: 2.4rem;
+  rotate: -28deg;
+}
+
+/* ---------- The old tree ---------- */
+
+.old-tree {
+  position: absolute;
+  z-index: -1;
+  top: calc(var(--hole-top) - var(--tree) * 0.3);
+  left: calc(50% - var(--tree) * 0.62);
+  width: var(--tree);
+  height: var(--tree);
+  pointer-events: none;
+}
+.old-tree > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.roost[data-flown='true'] {
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+/* ---------- Bats ---------- */
+
+.fur { fill: #a27a55; }
+.fur-shade { fill: #5d4431; }
+.ear { fill: #b98d6b; }
+.inside-ear { fill: #dcb598; }
+.tragus { fill: #8d6445; }
+.muzzle { fill: #cfae8b; }
+.nose { fill: #6d4a3f; }
+.mouth { fill: none; stroke: #6d4a3f; stroke-width: 1.1; stroke-linecap: round; }
+.ribs { fill: none; stroke: #96694c; stroke-width: 1.3; stroke-linecap: round; }
+.closed-eyes { fill: none; stroke: #2a1a12; stroke-width: 1.9; stroke-linecap: round; }
+.open-eyes { fill: #150d09; }
+.glint { fill: #fff8e0; }
+
+.open-ear {
+  transform: scale(0.35, 0.12);
+  transform-origin: 8px -10px;
+  opacity: 0;
+}
+:is(.open-eyes, .tragus) { opacity: 0; }
+/* Asleep, it is lower in the hole. */
+.roosting-bat { transform: translateY(12px); }
+.roosting-bat[data-awake='true'] { transform: none; }
+[data-awake='true'] :is(.open-ear, .open-eyes, .tragus) {
+  transform: none;
+  opacity: 1;
+}
+[data-awake='true'] :is(.folded-ear, .closed-eyes) {
+  opacity: 0;
+}
+
+.flying-bat .membrane {
+  fill: #4b382d;
+  stroke: #c9b088;
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+}
+.flying-bat .fingers {
+  fill: none;
+  stroke: #937459;
+  stroke-width: 1.1;
+}
+.flying-bat .fur {
+  stroke: #4b382d;
+  stroke-width: 0.6;
+}
+.flying-bat .ear {
+  stroke: #4b382d;
+  stroke-width: 0.7;
+}
+
+.emergence {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+.emergence > div {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+}
+.emergence svg {
+  width: 7.5rem;
+  max-width: none;
+  transform: translate(-50%, -55%);
+}
+
+/* All movement is in here, so that asking for less of it turns every bit off. */
+@media (prefers-reduced-motion: no-preference) {
+  .roosting-bat {
+    transition: transform 0.6s ease-out;
+  }
+  .open-ear {
+    transition:
+      transform 0.7s 0.25s cubic-bezier(0.3, 1.5, 0.5, 1),
+      opacity 0.15s 0.25s;
+  }
+  .folded-ear {
+    transition: opacity 0.2s 0.2s;
+  }
+
+  .bats-flying .wing {
+    animation: wing-beat 0.15s ease-in-out infinite alternate;
+  }
+  .bats-flying > :nth-child(even) .wing {
+    animation-duration: 0.17s;
+    animation-delay: -0.1s;
+  }
+  @keyframes wing-beat {
+    from { transform: scaleX(1.04) rotate(-7deg); }
+    to { transform: scaleX(0.4) rotate(16deg); }
+  }
+
+  .calls path {
+    animation: call 1.4s linear infinite both;
+  }
+  @keyframes call {
+    0%, 55%, 100% { opacity: 0.25; }
+    15% { opacity: 1; }
+  }
+  .matching {
+    animation: appear 0.2s 0.15s both;
+  }
+  .saved-note {
+    animation: appear 0.35s both;
+  }
+  @keyframes appear {
+    from { opacity: 0; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .far-bats[data-out='true'],
+  .roost[data-flown='true'] {
+    transition: none;
+  }
+}
+
+/* ---------- Paper ---------- */
+
+.paper {
+  --focus: var(--color-ink);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  border-radius: 3px 5px 2px 6px;
+  box-shadow: 0 1px 0 #fff inset, 0 14px 28px -14px #03100fcc;
+}
+
+/** The numbered aluminium disc that surveyors nail to a tree. */
+.tree-tag {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding-top: 0.3rem;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 17%, #1a2f30 0 2.5px, #8a9a90 2.5px 4px, transparent 4px),
+    linear-gradient(135deg, #eef2ea, #b9c6bb 60%, #d4ddd2);
+  box-shadow: 0 0 0 1px #6c7f76, 0 0 0 3px #dbe3d8 inset, 0 3px 6px #03100f66;
+  color: var(--color-ink);
+  font: 700 1.45rem/1 var(--font-display);
+}
+
+/** A specimen label: cut corners and a punched hole at one end. */
+.label {
+  position: relative;
+  isolation: isolate;
+  padding: 1rem 1.25rem 1rem 3.4rem;
+  --focus: var(--color-ink);
+  color: var(--color-ink);
+  filter: drop-shadow(0 10px 10px #03100f73);
+}
+.label::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-paper);
+  clip-path: polygon(1.5rem 0, 100% 0, 100% 100%, 1.5rem 100%, 0 calc(100% - 1.5rem), 0 1.5rem);
+  mask: radial-gradient(circle at 1.55rem 50%, transparent 0.42rem, #000 0.45rem);
+}
+.label::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 1.55rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 3px solid #a8842f;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.button {
+  padding: 0.55rem 1.05rem;
+  border: 2px solid var(--color-moss);
+  border-radius: 10px 4px 9px 5px / 5px 9px 4px 10px;
+  color: var(--color-moss);
+  background: #fff;
+  font-weight: 650;
+  line-height: 1.25;
+  cursor: pointer;
+}
+.button:hover { background: var(--color-leaf); }
+.button:active { translate: 0 1px; }
+.button-main {
+  background: var(--color-moss);
+  color: #fff;
+  box-shadow: 0 3px 0 var(--color-moss-dark);
+}
+.button-main:hover { background: var(--color-moss-dark); }
+.button:disabled { opacity: 0.6; cursor: default; }
+.button-small { padding: 0.3rem 0.75rem; border-width: 1px; font-size: 0.875rem; }
+
+/* ---------- The preview ---------- */
+
+.preview {
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+.preview :is(th, td) {
+  padding: 0.4rem 0.7rem;
+  border-bottom: 1px solid var(--color-paper-shade);
+  overflow-wrap: break-word;
+  vertical-align: top;
+}
+.preview thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  border-bottom: 2px solid var(--color-moss);
+  background: var(--color-paper-shade);
+  font-weight: 650;
+  line-height: 1.2;
+  vertical-align: bottom;
+}
+.preview td { background: #fff; }
+/* Rows of the same tree share a shade. */
+.preview .shaded td { background: #eff5eb; }
+.preview .kept {
+  position: sticky;
+  left: var(--kept-at);
+  z-index: 1;
+}
+.preview thead .kept { z-index: 2; }
+.preview .last-kept { box-shadow: 1px 0 0 var(--color-rule), 7px 0 7px -5px #10292c40; }
+
+/* ---------- The page ---------- */
+
+/** Above the tree, whose boughs and roots reach behind the sheets. */
+.sheets {
+  position: relative;
+  z-index: 1;
+}
+
+.page {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--rail);
+  min-height: 100vh;
+}
+.rail {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: 0 1.25rem 1rem 0.25rem;
+}
+/** Leaves the knot-hole in view, unless the window is too short for it and the save panel. */
+.rail-gap {
+  flex: 0 1000 calc(var(--hole-top) + var(--tree) * 0.103);
+}
+
+/* No room for the tree beside the page, so it comes after it. */
+@media (width < 64rem) {
+  :root {
+    /* Wide enough for its boughs to reach both sides of the window. */
+    --tree: max(46rem, 134vw);
+    --hole-top: 13rem;
+  }
+  .page { display: block; }
+  .rail {
+    position: relative;
+    height: auto;
+    padding: 0 1.25rem 2rem;
+    overflow: clip;
+  }
+  .rail-gap { height: calc(var(--hole-top) + var(--tree) * 0.103); }
+  .moon { left: auto; right: 8vw; }
+  .moonshine { left: auto; right: calc(8vw - 20rem); }
+}
+
+@media (width < 44rem) {
+  .moon,
+  .moonshine { display: none; }
+}
+
+@media (forced-colors: active) {
+  .paper, .label::before { border: 1px solid; }
+}

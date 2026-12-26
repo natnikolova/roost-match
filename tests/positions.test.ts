@@ -197,7 +197,7 @@ test('flags a tree outside the National Grid area, and keeps its row', async () 
   expect(finished(result).flagGroups).toContainEqual({
     type: 'Tree outside of GB',
     rows: 4,
-    trees: ['2', '3', '4', '5'],
+    trees: ['2', '3', '4', '5'].map((objectId) => expect.objectContaining({ objectId, proposedTreeId: 'TBC' })),
   })
 })
 
