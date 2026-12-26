@@ -1,0 +1,86 @@
+import type { Cell, Table } from './readTable.ts'
+
+/** What the app needs from the tree file, and the headings each field goes by, best first. */
+export const TREE_FIELDS = {
+  globalId: ['GlobalID'],
+  project: ['Project', 'Project Name'],
+  objectId: ['OBJECTID'],
+  species: ['Tree Species', 'Species'],
+  description: ['Tree Description', 'Description'],
+  dbh: ['DBH_cm', 'DBH'],
+  safetyComment: ['Tree_safety_comment', 'Safety comment'],
+} satisfies FieldHeadings
+
+/** What the app needs from the PRF file, and the headings each field goes by, best first. */
+export const PRF_FIELDS = {
+  linkedTreeId: ['GlobalIDLinkSite', 'GlobalIDLinks'],
+  featureReference: ['Feature Reference', 'Feature Ref', 'FeatRef'],
+  description: ['Feature Description', 'Description'],
+  height: ['Feature Height', 'Height'],
+  orientation: ['Feature Orientation', 'Orientation'],
+  hibernation: ['GLTA Hibernation', 'Hibernation'],
+  location: ['GLTA Feature Location', 'Feature Location'],
+  possibleToClimb: ['GLTA Possible to Climb', 'Possible to Climb'],
+  evidence: ['GLTA Evidence', 'Evidence'],
+  limitations: ['GLTA Limitations', 'Limitations'],
+  notes: ['GLTA Notes', 'Notes'],
+} satisfies FieldHeadings
+
+type FieldHeadings = Record<string, string[]>
+type FieldRecord<Fields extends FieldHeadings> = Record<keyof Fields, Cell> & {
+  /** The row's number in the spreadsheet. */
+  rowNumber: number
+}
+
+export type Tree = FieldRecord<typeof TREE_FIELDS>
+export type Prf = FieldRecord<typeof PRF_FIELDS>
+
+/** Which column of the file holds each field. A field that isn't in the file is left out. */
+export type RecognisedColumns<Fields extends FieldHeadings> = Partial<Record<keyof Fields, number>>
+
+export function recogniseColumns<Fields extends FieldHeadings>(
+  table: Table,
+  fields: Fields,
+): RecognisedColumns<Fields> {
+  const headings = table.headings.map(comparableHeading)
+  const columns: RecognisedColumns<Fields> = {}
+  for (const field of Object.keys(fields) as (keyof Fields & string)[]) {
+    const heading = fields[field]?.map(comparableHeading).find((name) => headings.includes(name))
+    if (heading !== undefined) columns[field] = headings.indexOf(heading)
+  }
+  return columns
+}
+
+/** The preferred headings of the fields that aren't in the file. */
+export function headingsNotFound<Fields extends FieldHeadings>(
+  fields: Fields,
+  columns: RecognisedColumns<Fields>,
+): string[] {
+  return Object.entries(fields).flatMap(([field, [preferred]]) =>
+    columns[field] === undefined && preferred !== undefined ? [preferred] : [],
+  )
+}
+
+/** Headings match on their letters and digits alone, so "DBH_cm *" is the same as "dbh cm". */
+function comparableHeading(heading: string): string {
+  return heading.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
+}
+
+/** Turns a table's rows into records keyed by field. Fields that aren't in the file are null. */
+export function toRecords<Fields extends FieldHeadings>(
+  table: Table,
+  fields: Fields,
+  columns: RecognisedColumns<Fields>,
+): FieldRecord<Fields>[] {
+  const valueOf = (cells: Cell[], field: string) => {
+    const column = columns[field]
+    return column === undefined ? null : (cells[column] ?? null)
+  }
+  return table.rows.map(
+    ({ number, cells }) =>
+      ({
+        ...Object.fromEntries(Object.keys(fields).map((field) => [field, valueOf(cells, field)])),
+        rowNumber: number,
+      }) as FieldRecord<Fields>,
+  )
+}

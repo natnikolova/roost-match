@@ -5,3 +5,6 @@
 node_modules/
 dist/
 .DS_Store
+
+# Written by `npm run samples`
+sample-files/
