@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest'
+import { madeUpExcelFile } from '../samples/files.ts'
 import { csvOf } from './madeUpFiles.ts'
 import { processSurvey } from '../src/processSurvey.ts'
 import { finished, stopped } from './survey.ts'
@@ -68,4 +69,11 @@ test('stops at a row with more filled cells than there are headings', async () =
   expect(stopped(result)).toEqual([
     "trees.csv is damaged: row 2 has more cells than there are headings, usually because a value has a comma in it and isn't in quotation marks. Correct it, or export the file again. If the extra cells belong there, give their column a heading.",
   ])
+})
+
+test('reads an Excel file that was renamed to .csv', async () => {
+  const { bytes } = await madeUpExcelFile('', [{ GlobalIDLinkSite: 'tree-oak', 'Feature Reference': 'a', 'GLTA Notes': 'Ivy' }])
+  const result = await processSurvey({ trees: csvOf('trees.csv', TREES), prfs: { name: 'prfs.csv', bytes } })
+
+  expect(finished(result).rows).toMatchObject([{ 'Feature Reference': 'a', 'GLTA Notes': 'Ivy' }])
 })

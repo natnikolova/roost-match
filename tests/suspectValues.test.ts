@@ -50,3 +50,15 @@ test.each([0, '0', '0.0'])('flags a DBH of %j, but not a height of 0, which is a
 
   expect(finished(result).rows[0]?.['Missing information']).toBe('DBH is 0')
 })
+
+test.each([-5, '-5', '-0.5'])('flags a DBH or a height of %j, because neither can be below 0', async (negative) => {
+  const result = await processRows([{ ...TREE, DBH_cm: negative }], [{ ...PRF, 'Feature Height': negative }])
+
+  expect(finished(result).rows).toMatchObject([
+    {
+      DBH_cm: negative,
+      'Feature Height': negative,
+      'Missing information': `DBH is below 0: ${negative}; Feature height is below 0: ${negative}`,
+    },
+  ])
+})

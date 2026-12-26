@@ -161,3 +161,25 @@ test('asks again for permission to save, which the browser may have withdrawn', 
   await expect(saveToFolder(blocked.handle, file)).rejects.toThrow()
   expect(blocked.files).toEqual({})
 })
+
+test('cuts text that is too long for a cell in Excel, and says so in the cell, but not in a CSV', async () => {
+  const note = 'Ivy. '.repeat(8000)
+  const longestThatFits = 'x'.repeat(32_767)
+  const rows = (await rowsWith({}, {})).map((row) => ({
+    ...row,
+    'GLTA Notes': note,
+    'GLTA Evidence': longestThatFits,
+  }))
+
+  const excel = await makeFile(rows, 'xlsx', DATE)
+  const csv = await makeFile(rows, 'csv', DATE)
+
+  const [sheet] = await readExcelFile(excel.bytes, { trim: false })
+  const [headings = [], cells = []] = sheet?.data ?? []
+  const saved = String(cells[headings.indexOf('GLTA Notes')])
+  expect(saved).toHaveLength(32_767)
+  expect(saved).toMatch(/^Ivy\. .* \[Cut short: too long for a cell in Excel\]$/)
+  expect(cells[headings.indexOf('GLTA Evidence')]).toBe(longestThatFits)
+  const { data } = Papa.parse<Record<string, string>>(text(csv.bytes).slice(1), { header: true })
+  expect(data[0]?.['GLTA Notes']).toBe(note)
+})

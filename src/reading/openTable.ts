@@ -43,8 +43,10 @@ export async function openTable(file: SourceFile, kind: FileKind): Promise<Table
   }
 }
 
-function isCsv(file: SourceFile): boolean {
-  return /\.csv$/i.test(file.name)
+/** Goes by the name, unless it is an Excel file that was renamed: that is a zip, which starts with PK. */
+function isCsv({ name, bytes }: SourceFile): boolean {
+  const isZip = [0x50, 0x4b, 3, 4].every((byte, index) => bytes[index] === byte)
+  return /\.csv$/i.test(name) && !isZip
 }
 
 async function readSheets(file: SourceFile): Promise<Workbook> {
