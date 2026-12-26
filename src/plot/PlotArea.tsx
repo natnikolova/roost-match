@@ -299,9 +299,14 @@ export function PlotArea({ trees }: { trees: PlacedTree[] }) {
         </p>
       </div>
       <p id="tree-plot-help" className="text-sm text-ink-soft">
-        Point at a tree for its details. Drag to move, and hold Ctrl (⌘ on a Mac) while scrolling to
-        zoom. On the keyboard, press Tab to reach a tree, the arrow keys for the next or previous one, +
-        and − to zoom, and Shift with the arrow keys to move.
+        <span className="hidden pointer-coarse:inline">
+          Tap a tree for its details. Drag sideways to move, and use the buttons to zoom.
+        </span>
+        <span className="pointer-coarse:hidden">
+          Point at a tree for its details. Drag to move, and hold Ctrl (⌘ on a Mac) while scrolling to
+          zoom. On the keyboard, press Tab to reach a tree, the arrow keys for the next or previous one,
+          + and − to zoom, and Shift with the arrow keys to move.
+        </span>
       </p>
     </div>
   )

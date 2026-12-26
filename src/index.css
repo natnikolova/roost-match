@@ -442,6 +442,8 @@ body {
     overflow: clip;
   }
   .rail-gap { height: calc(var(--hole-top) + var(--tree) * 0.103); }
+  /* The trunk fades into the dark above, rather than starting in a straight line. */
+  .old-tree { mask-image: linear-gradient(transparent 2%, #000 19%); }
   .moon { left: auto; right: 8vw; }
   .moonshine { left: auto; right: calc(8vw - 20rem); }
 }

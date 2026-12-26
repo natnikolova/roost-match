@@ -96,6 +96,8 @@ Project, Tree ID, Proposed Tree ID, OBJECTID, Tree Species, Tree Description, DB
 
 "Dusk survey": deep blue-green sky, moon, tree silhouettes, and bats that fly out of a knot-hole when the file is ready. Tables sit on a light panel. Animation is off for people who have reduced motion turned on.
 
+It can be installed on a laptop or phone, where it is called Roost Match and has its own icon: a bat in front of the moon.
+
 ## Build
 
 - TypeScript, React, Tailwind CSS and Vite, with an npm library for Excel files.

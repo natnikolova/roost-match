@@ -74,7 +74,7 @@ export function App() {
             <h1 className="font-display text-6xl leading-none font-bold xl:text-7xl">Roost Match</h1>
             <p className="mt-2 text-lg text-balance text-mist">
               Matches surveyed trees to their PRFs in one spreadsheet. Your files stay on this
-              computer.
+              device.
             </p>
           </header>
           <section aria-labelledby="step-1" className="space-y-3">

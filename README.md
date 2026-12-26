@@ -13,6 +13,13 @@ Joins trees from a Ground Level Tree Assessment (GLTA) to their potential roost 
 
 You get one row per PRF with its tree's details, a Proposed Tree ID numbered north to south, an OS grid reference, and a Missing information column saying what to check.
 
+### Keep it on your home screen or desktop
+
+- **Laptop, Chrome or Edge:** open the app and press the install icon at the right of the address bar.
+- **Mac, Safari:** File, then Add to Dock.
+- **iPhone or iPad:** Share, then Add to Home Screen.
+- **Android, Chrome:** the three-dot menu, then Add to Home screen or Install app.
+
 Your files are read and written on your own computer. The app has no server, no analytics and makes no requests to other sites.
 
 The full rules are in the [spec](docs/SPEC.md), and the terms in the [glossary](GLOSSARY.md).
