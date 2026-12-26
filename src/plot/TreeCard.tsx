@@ -25,7 +25,7 @@ export function TreeCard({ tree, samePlace, at, size }: Props) {
       aria-hidden="true"
       className="pointer-events-none absolute z-10 w-max rounded-sm border border-rule bg-white px-3 py-2 text-sm text-ink shadow-lg"
       style={{
-        maxWidth: Math.min((onLeft ? at.x : size.width - at.x) - GAP, 280),
+        maxWidth: Math.min((onLeft ? at.x : size.width - at.x) - GAP, 320),
         ...(onLeft ? { right: size.width - at.x + GAP } : { left: at.x + GAP }),
         ...(above ? { bottom: size.height - at.y - GAP } : { top: at.y - GAP }),
       }}
@@ -38,7 +38,7 @@ export function TreeCard({ tree, samePlace, at, size }: Props) {
         <dd>{shown(tree.objectId)}</dd>
         <dt>Species</dt>
         <dd>{shown(tree.species)}</dd>
-        <dt>Tree PRF</dt>
+        <dt>Indicative Tree PRF</dt>
         <dd className="flex items-center gap-1.5">
           <RatingKey rating={tree.rating} />
           {lookOf(tree.rating).name}
