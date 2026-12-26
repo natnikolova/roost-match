@@ -1,7 +1,7 @@
 import type { Tree } from '../reading/fields.ts'
 import { isMissing, type Cell } from '../reading/readTable.ts'
 
-/** A properly numbered Tree ID, such as T01: the prefix T and the number 1. */
+/** A properly numbered Tree ID, such as T01: the prefix t and the number 1. Capitals and spaces don't count. */
 interface NumberedTreeId {
   prefix: string
   number: number
@@ -11,7 +11,7 @@ interface NumberedTreeId {
 export function readTreeId(treeId: Cell): NumberedTreeId | null {
   const [, prefix = '', digits] = /^(\p{L}[^\d?]*)?(\d+)$/u.exec(String(treeId ?? '').trim()) ?? []
   const number = Number(digits)
-  return number >= 1 ? { prefix, number } : null
+  return number >= 1 ? { prefix: prefix.replace(/\s/g, '').toLowerCase(), number } : null
 }
 
 /**

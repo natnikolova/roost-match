@@ -17,6 +17,7 @@ test.each([
   ['a prefix', ['T1', 'T2', 'T3']],
   ['a prefix and padding', ['T01', 'T02', 'T03']],
   ['a longer prefix', ['Tree 1', 'Tree 2', 'Tree 3']],
+  ['a prefix typed with different capitals and spaces', ['t1', 'T 2', 'T3']],
 ])('uses Tree IDs as recorded when they are unique, with %s', async (_, recorded) => {
   const { treeIds, notices } = await processTreeIds(recorded)
 
@@ -65,7 +66,6 @@ test.each([
   ['a repeat', ['T1', 'T2', 'T1'], 'rows 2 and 4 have the same number (1).'],
   ['a repeat written differently', ['T1', 'T01', 'T2', 'T2'], 'rows 2 and 3 have the same number (1); rows 4 and 5 have the same number (2).'],
   ['different prefixes', ['T1', 'S2', 'T3', 4], 'the prefixes differ (T1, S2 and 4).'],
-  ['prefixes that differ by a space', ['T1', 'T 2'], 'the prefixes differ (T1 and T 2).'],
   ['several reasons at once', ['T1', null, '?', 'S1'], 'row 3 has no Tree ID; row 4 is not numbered from 1 up (?); rows 2 and 5 have the same number (1); the prefixes differ (T1 and S1).'],
 ])('turns every Tree ID to TBC for %s', async (_, recorded, reason) => {
   const { treeIds, notices } = await processTreeIds(recorded)
