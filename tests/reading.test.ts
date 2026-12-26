@@ -5,11 +5,11 @@ import { processSurvey } from '../src/processSurvey.ts'
 import { finished, stopped } from './survey.ts'
 
 const TREES = [
-  { OBJECTID: 7, GlobalID: 'tree-oak', 'Tree Species': 'Oak', 'Tree Description': 'Old, "leaning"\nand hollow', DBH_cm: 85.5, Easting: 325183.25, Northing: 673539 },
+  { OBJECTID: 7, GlobalID: 'tree-oak', PRARoostPotential: 'FAR', 'Tree Species': 'Oak', 'Tree Description': 'Old, "leaning"\nand hollow', DBH_cm: 85.5, Easting: 325183.25, Northing: 673539 },
 ]
 const PRFS = [
-  { GlobalIDLinkSite: 'tree-oak', 'Feature Reference': 'a', 'GLTA Notes': 'Café side, 2–3 m', 'GLTA Evidence': '<Null>' },
-  { GlobalIDLinkSite: 'tree-oak', 'Feature Reference': 'b', 'GLTA Notes': null, 'GLTA Evidence': '007' },
+  { GlobalIDLinkSite: 'tree-oak', 'Feature Reference': 'a', CreateDate: '2026-03-02', 'GLTA Notes': 'Café side, 2–3 m', 'GLTA Evidence': '<Null>' },
+  { GlobalIDLinkSite: 'tree-oak', 'Feature Reference': 'b', CreateDate: '2026-03-02', 'GLTA Notes': null, 'GLTA Evidence': '007' },
 ]
 
 test('gives the same rows from CSV files as from Excel files', async () => {

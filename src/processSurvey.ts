@@ -27,6 +27,7 @@ import {
   recogniseColumns,
   toRecords,
   TREE_FIELDS,
+  type RecognisedColumns,
   type Tree,
 } from './reading/fields.ts'
 import { openTable } from './reading/openTable.ts'
@@ -153,6 +154,7 @@ export async function processSurvey(files: SurveyFiles, choices: ColumnChoices =
     ...prfTable.notices,
     ...describeRivals(treeTable, TREE_FIELDS, recognised.trees.rivals, choices.trees),
     ...describeRivals(prfTable, PRF_FIELDS, recognised.prfs.rivals, choices.prfs),
+    ...describeSwitchedOff(treeTable, treeColumns, prfTable, prfColumns),
     ...describeRowsLeftOut(treeTable, notTrees),
   ]
 
@@ -210,6 +212,25 @@ async function tryToRead(file: SourceFile, kind: FileKind): Promise<Table | Unus
     if (error instanceof UnusableFileError) return error
     throw error
   }
+}
+
+/** The columns that only checks and lettering need, so that nothing else shows they are missing. */
+function describeSwitchedOff(
+  treeTable: Table,
+  { ownRating }: RecognisedColumns<typeof TREE_FIELDS>,
+  prfTable: Table,
+  { dateRecorded }: RecognisedColumns<typeof PRF_FIELDS>,
+): string[] {
+  const notices: string[] = []
+  if (ownRating === undefined)
+    notices.push(
+      `${treeTable.name} has no column for the rating typed on the tree. So it isn’t compared with the PRFs’ ratings, and a tree with no linked PRF has no rating.`,
+    )
+  if (dateRecorded === undefined)
+    notices.push(
+      `${prfTable.name} has no column for the date recorded. So repeated Feature References are re-lettered in OBJECTID order, not by date.`,
+    )
+  return notices
 }
 
 /** Totals and notes below the trees have neither a GlobalID nor anything typed for a position. */

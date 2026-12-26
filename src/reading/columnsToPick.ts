@@ -2,7 +2,7 @@ import { listOf } from '../wording.ts'
 import {
   comparableHeading,
   fieldLabel,
-  fieldsNotFound,
+  fieldsToFind,
   PRF_FIELDS,
   TREE_FIELDS,
   type FieldHeadings,
@@ -89,7 +89,7 @@ function fieldsToPick<Fields extends FieldHeadings>(
   needed: keyof Fields & string,
 ): [FieldToPick[], FieldToPick[]] {
   const using = new Map(rivals.map(({ field, columns: [best] }) => [field, best]))
-  const toPick = [...fieldsNotFound(fields, columns), ...using.keys()].map((field) => ({
+  const toPick = [...fieldsToFind(fields, columns), ...using.keys()].map((field) => ({
     field,
     label: fieldLabel(fields, field),
     required: field === needed,

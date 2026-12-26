@@ -37,13 +37,22 @@ export const PRF_FIELDS = {
   dateRecorded: ['Create Date', 'Creation Date', 'Created Date', 'Date Created', 'Date Recorded'],
 } satisfies FieldHeadings
 
-/** Fields that are only checked or worked with. All GLTA has no column that they would leave blank. */
+/**
+ * Fields that are only checked or worked with. All GLTA has no column that they would leave blank,
+ * so nothing is said when they aren't found, except about the ones that can be picked by hand.
+ */
 const FIELDS_WITHOUT_A_COLUMN = [
   ...Object.keys(COORDINATE_FIELDS),
   'ownRating',
   'prfObjectId',
   'dateRecorded',
 ]
+
+/** Of those, the ones to pick by hand, and what they are called on screen. */
+const CHECKED_FIELDS: Record<string, string> = {
+  ownRating: 'Rating typed on the tree',
+  dateRecorded: 'Date recorded',
+}
 
 export type FieldHeadings = Record<string, string[]>
 type FieldRecord<Fields extends FieldHeadings> = Record<keyof Fields, Cell> &
@@ -126,7 +135,7 @@ function fittingColumns(headings: string[], names: string[]): number[] {
 
 /** What a field is called on screen. */
 export function fieldLabel(fields: FieldHeadings, field: string): string {
-  return fields[field]?.[0] ?? field
+  return CHECKED_FIELDS[field] ?? fields[field]?.[0] ?? field
 }
 
 /** The preferred headings of the fields that All GLTA shows but the file doesn't have. */
@@ -137,8 +146,19 @@ export function headingsNotFound<Fields extends FieldHeadings>(
   return fieldsNotFound(fields, columns).flatMap((field) => fields[field]?.[0] ?? [])
 }
 
+/** The fields that aren't in the file and can be picked by hand, except for the coordinates. */
+export function fieldsToFind<Fields extends FieldHeadings>(
+  fields: Fields,
+  columns: RecognisedColumns<Fields>,
+): string[] {
+  const checked = Object.keys(fields).filter(
+    (field) => field in CHECKED_FIELDS && columns[field] === undefined,
+  )
+  return [...fieldsNotFound(fields, columns), ...checked]
+}
+
 /** The fields that All GLTA shows but the file doesn't have. */
-export function fieldsNotFound<Fields extends FieldHeadings>(
+function fieldsNotFound<Fields extends FieldHeadings>(
   fields: Fields,
   columns: RecognisedColumns<Fields>,
 ): string[] {

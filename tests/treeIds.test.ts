@@ -8,7 +8,7 @@ async function processTreeIds(treeIds: (string | number | null)[], heading = 'Tr
     treeIds.map((_, index) => ({ GlobalIDLinkSite: `tree-${index}`, 'Feature Reference': 'a' })),
   )
   const { rows, columnsNotFound, ...survey } = finished(result)
-  const notices = survey.notices.filter((notice) => !notice.startsWith('Tree positions'))
+  const notices = survey.notices.filter((notice) => notice.includes('Tree ID'))
   return { treeIds: rows.map((row) => row['Tree ID']), rows, notices, columnsNotFound }
 }
 

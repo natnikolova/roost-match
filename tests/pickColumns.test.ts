@@ -233,3 +233,32 @@ test('suggests another column when the one picked for GlobalID repeats', async (
     'The Site column is chosen for GlobalID, but has the same value on more than one tree, such as rows 2 and 3 (Example Wood). Each tree needs its own GlobalID, so choose a different column, or correct the repeated trees.',
   ])
 })
+
+test("says what is switched off without the tree's own rating or a PRF date, and lets both be picked", async () => {
+  const trees = [{ OBJECTID: 7, GlobalID: 'tree-oak', 'Potential typed': 'FAR', ...EDINBURGH }]
+  const prfs = [
+    { GlobalIDLinkSite: 'tree-oak', OBJECTID: 1, FeatRef: 'a', FeatDescription: 'Later', 'Feature PRF': 'PRF-I', Visited: '2026-03-02' },
+    { GlobalIDLinkSite: 'tree-oak', OBJECTID: 2, FeatRef: 'a', FeatDescription: 'Earlier', 'Feature PRF': 'PRF-I', Visited: '2026-03-01' },
+  ]
+  const noRating =
+    'trees.xlsx has no column for the rating typed on the tree. So it isn’t compared with the PRFs’ ratings, and a tree with no linked PRF has no rating.'
+  const noDate =
+    'prfs.xlsx has no column for the date recorded. So repeated Feature References are re-lettered in OBJECTID order, not by date.'
+
+  const before = finished(await processRowsAsGiven(trees, prfs))
+  expect(before.notices).toEqual(expect.arrayContaining([noRating, noDate]))
+  expect(before.columnsNotFound.join()).not.toMatch(/PRA|Date/)
+
+  const after = finished(
+    await processWithPicks(trees, prfs, {
+      trees: { ownRating: 'Potential typed' },
+      prfs: { dateRecorded: 'Visited' },
+    }),
+  )
+  expect(after.notices).not.toContain(noRating)
+  expect(after.notices).not.toContain(noDate)
+  expect(after.rows.map((row) => row['Feature Description'])).toEqual(['Earlier', 'Later'])
+  expect(after.rows[0]?.['Missing information']).toContain('Rating typed on the tree differs: "FAR"')
+  const labels = before.columnsToPick.flatMap(({ fields }) => fields.map(({ label }) => label))
+  expect(labels).toEqual(expect.arrayContaining(['Rating typed on the tree', 'Date recorded']))
+})
