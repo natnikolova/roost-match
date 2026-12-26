@@ -7,7 +7,7 @@ import { isOnNationalGrid, toGridReference, type Position } from './gridReferenc
 /** Why a tree has no usable position, as X, Y and OSGR say it. */
 export type NoPosition = 'N/A - tree outside of GB' | 'N/A - missing coordinates'
 
-/** What was recorded for one tree in one pair of columns, with neither of the two blank. */
+/** What was recorded for one tree in one pair of columns. */
 interface Recorded {
   pair: CoordinatePair
   across: Cell
@@ -37,8 +37,9 @@ export function locateTrees(trees: Tree[], pairs: CoordinatePair[]): string[] {
     const recorded = recordedFor(tree, pairs)
     const used = recorded.find(({ numbers }) => numbers !== null)
     if (used) treesByPair.set(used.pair, (treesByPair.get(used.pair) ?? 0) + 1)
-    flagUnreadable(tree, recorded, used)
+    flagUnreadable(tree, pairs, recorded, used)
     tree.position = usablePosition(tree, used)
+    flagDistanceBetween(tree, recorded)
   }
   return describePairs([...treesByPair])
 }
@@ -50,12 +51,47 @@ function usablePosition(tree: Tree, used: Recorded | undefined): Position | NoPo
   return 'N/A - tree outside of GB'
 }
 
-function flagUnreadable(tree: Tree, [first]: Recorded[], used: Recorded | undefined): void {
+function flagUnreadable(
+  tree: Tree,
+  pairs: CoordinatePair[],
+  [first]: Recorded[],
+  used: Recorded | undefined,
+): void {
   const type = "Coordinates can't be read"
-  if (!first) raiseFlag(tree, 'Missing coordinates')
+  if (!first) {
+    const zeros = pairs.some((pair) => isAtZero(readPair(tree, pair)))
+    const what = 'Missing coordinates'
+    raiseFlag(tree, what, zeros ? `${what}: recorded as 0, 0` : what)
+  }
   else if (!used) raiseFlag(tree, type, `${type}: ${asTyped(first)}`)
   else if (used !== first)
     raiseFlag(tree, type, `${type}: ${asTyped(first)}, so ${headingsOf(used.pair)} used`)
+}
+
+/** The two pairs are normally a few metres apart, as one is calculated by hand after the survey. */
+const MOST_METRES_APART = 100
+
+function flagDistanceBetween(tree: Tree, [first, second]: Recorded[]): void {
+  if (!first?.numbers || !second?.numbers) return
+  // X/Y is often in another system, such as latitude/longitude, where the distance means nothing.
+  if (isNearOrigin(first.numbers) || isNearOrigin(second.numbers)) return
+  if (!isOnNationalGrid(second.numbers)) return
+  const metres = Math.hypot(
+    first.numbers.easting - second.numbers.easting,
+    first.numbers.northing - second.numbers.northing,
+  )
+  if (metres <= MOST_METRES_APART) return
+  raiseFlag(
+    tree,
+    'The two positions differ',
+    `The position in ${headingsOf(first.pair)} is ${distanceText(metres)} from the one in ${headingsOf(second.pair)}, so check which is right`,
+  )
+}
+
+/** "101 m" or "4.2 km". Rounded up, so that it never says the 100 m that is allowed. */
+function distanceText(metres: number): string {
+  if (metres < 1000) return `${Math.ceil(metres)} m`
+  return `${(metres / 1000).toLocaleString('en-GB', { maximumFractionDigits: 1 })} km`
 }
 
 function describePairs([best, next]: [CoordinatePair, number][]): string[] {
@@ -81,15 +117,23 @@ export function positionCells(tree: Tree): { X: Cell; Y: Cell; OSGR: Cell } {
   return { X: position.easting, Y: position.northing, OSGR: toGridReference(position) }
 }
 
-/** What was recorded for a tree, best pair first, leaving out pairs that are blank or half blank. */
+/** What was recorded for a tree, best pair first, leaving out pairs that are blank, half blank or 0, 0. */
 function recordedFor(tree: Tree, pairs: CoordinatePair[]): Recorded[] {
-  return pairs.flatMap((pair) => {
-    const [across, up] = [tree[pair.across], tree[pair.up]]
-    if (isMissing(across) || isMissing(up)) return []
-    const [easting, northing] = [readNumber(across), readNumber(up)]
-    const numbers = easting === null || northing === null ? null : { easting, northing }
-    return { pair, across, up, numbers }
-  })
+  return pairs
+    .map((pair) => readPair(tree, pair))
+    .filter((recorded) => !isMissing(recorded.across) && !isMissing(recorded.up) && !isAtZero(recorded))
+}
+
+function readPair(tree: Tree, pair: CoordinatePair): Recorded {
+  const [across, up] = [tree[pair.across], tree[pair.up]]
+  const [easting, northing] = [readNumber(across), readNumber(up)]
+  const numbers = easting === null || northing === null ? null : { easting, northing }
+  return { pair, across, up, numbers }
+}
+
+/** Some tools write 0, 0 for a blank. As a position it is in the open sea. */
+function isAtZero({ numbers }: Recorded): boolean {
+  return numbers?.easting === 0 && numbers.northing === 0
 }
 
 function toUse(recorded: Recorded[]): Recorded | undefined {
@@ -98,13 +142,12 @@ function toUse(recorded: Recorded[]): Recorded | undefined {
 
 function looksLikeDegrees({ across, up, numbers }: Recorded): boolean {
   if (!numbers) return [across, up].some((cell) => String(cell).includes('°'))
-  return isNearOrigin(numbers) && (numbers.easting !== 0 || numbers.northing !== 0)
+  return isNearOrigin(numbers)
 }
 
 /**
  * Whether both numbers are small enough to be degrees. As metres they would be in the open sea
- * south-west of Scilly, at the corner of the National Grid, so no tree is really there. Zeros, which
- * some tools write for a blank, end up here too.
+ * south-west of Scilly, at the corner of the National Grid, so no tree is really there.
  */
 function isNearOrigin({ easting, northing }: Position): boolean {
   return Math.abs(easting) <= 180 && Math.abs(northing) <= 180

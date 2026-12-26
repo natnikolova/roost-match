@@ -266,9 +266,54 @@ test('only flags the tree when one row has latitude/longitude or zeros', async (
   expect(finished(result).rows.map(placeOf)).toEqual(
     expect.arrayContaining([
       [OUTSIDE, OUTSIDE, OUTSIDE, ['Tree outside of GB: recorded at 0.57, 52.3']],
-      [OUTSIDE, OUTSIDE, OUTSIDE, ['Tree outside of GB: recorded at 0, 0']],
+      [MISSING, MISSING, MISSING, ['Missing coordinates: recorded as 0, 0']],
     ]),
   )
+})
+
+test('uses X/Y for a tree at 0, 0, which some tools write for a blank', async () => {
+  const result = await processTrees([
+    { ...EDINBURGH, X: 325183, Y: 673539 },
+    { Easting: 0, Northing: '0.0', X: 325183, Y: 673539 },
+  ])
+
+  expect(finished(result).rows.map(placeOf)).toEqual([FOUND, FOUND])
+  expect(finished(result).notices.join()).toContain('1 tree without them uses the X and Y columns')
+})
+
+/** The part of the flags about how far apart the two pairs are. */
+function distanceFlag(row: OutputRow) {
+  return /The position in [^;]*/.exec(String(row['Missing information']))?.[0] ?? null
+}
+
+test('flags a tree whose Easting/Northing and X/Y are more than 100 m apart, with the distance', async () => {
+  const result = await processTrees([
+    { ...EDINBURGH, X: 325183, Y: 673439 },
+    { ...EDINBURGH, X: 325183, Y: 673438 },
+    { ...EDINBURGH, X: 325183, Y: 633539 },
+    { ...EDINBURGH, X: 324783, Y: '673,239' },
+  ])
+
+  const { rows, flagGroups } = finished(result)
+  expect(rows.map(distanceFlag)).toEqual([
+    null,
+    'The position in Easting and Northing is 101 m from the one in X and Y, so check which is right',
+    'The position in Easting and Northing is 40 km from the one in X and Y, so check which is right',
+    'The position in Easting and Northing is 500 m from the one in X and Y, so check which is right',
+  ])
+  expect(rows[1]).toMatchObject({ X: 325183, Y: 673539 })
+  expect(flagGroups).toContainEqual({ type: 'The two positions differ', rows: 3, trees: ['2', '3', '4'] })
+})
+
+test('compares the two positions only when X/Y can be a place in GB', async () => {
+  const result = await processTrees([
+    { ...EDINBURGH, X: -3.2, Y: 55.949 },
+    { ...EDINBURGH, X: -355800, Y: 7547000 },
+    { ...EDINBURGH, X: 0, Y: 0 },
+    { ...EDINBURGH, X: 'by the gate', Y: 673539 },
+  ])
+
+  expect(finished(result).rows.map(distanceFlag)).toEqual([null, null, null, null])
 })
 
 test('stops when the coordinates are latitude/longitude, even if a few trees are fine or blank', async () => {
