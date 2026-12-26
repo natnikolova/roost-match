@@ -1,11 +1,12 @@
 import type { Prf, Tree } from '../reading/fields.ts'
 import { isMissing } from '../reading/readTable.ts'
+import type { FlagType } from './flagTypes.ts'
 import type { MatchedTree } from './matchPrfs.ts'
 
 /** Something the user should know about a tree or a PRF: what is missing, or what was changed. */
 export interface Flag {
   /** What flags of the same kind are grouped under on screen. */
-  type: string
+  type: FlagType
   /** What it says in the row's Missing information. */
   text: string
 }
@@ -19,7 +20,7 @@ export interface Flagged {
  * Raises a flag on a whole tree or on one PRF. It then shows in Missing information and in the
  * summary on screen. Give `text` when the row should say more than the type, such as an old value.
  */
-export function raiseFlag(on: Flagged, type: string, text = type): void {
+export function raiseFlag(on: Flagged, type: FlagType, text: string = type): void {
   on.flags.push({ type, text })
 }
 
@@ -30,7 +31,7 @@ export function missingInformation(tree: Tree, prf: Prf): string | null {
 
 /** All flags of one type, for the summary on screen. */
 export interface FlagGroup {
-  type: string
+  type: FlagType
   /** How many rows of All GLTA have the flag. */
   rows: number
   /** The trees those rows belong to, in the order of the rows. */
@@ -49,7 +50,7 @@ export interface FlaggedTree {
 
 /** Groups the flags on the finished rows by type, in the order they first appear. */
 export function groupFlags(matchedTrees: MatchedTree[]): FlagGroup[] {
-  const groups = new Map<string, FlagGroup>()
+  const groups = new Map<FlagType, FlagGroup>()
   for (const { tree, prfs } of matchedTrees) {
     const typesByRow = prfs.map((prf) => new Set(rowFlags(tree, prf).map(({ type }) => type)))
     for (const type of new Set(typesByRow.flatMap((types) => [...types]))) {

@@ -1,6 +1,7 @@
 import type { Prf } from '../reading/fields.ts'
 import { isMissing, type Cell } from '../reading/readTable.ts'
 import { raiseFlag, type Flagged } from './flags.ts'
+import type { FlagType } from './flagTypes.ts'
 import type { MatchedTree } from './matchPrfs.ts'
 
 /**
@@ -44,7 +45,7 @@ export function indicativeTreePrf(prfs: Prf[]): Rating | null {
   return RATINGS.find((rating) => ratings.includes(rating)) ?? null
 }
 
-function raiseFlagWithValue(on: Flagged, type: string, value: Cell): void {
+function raiseFlagWithValue(on: Flagged, type: FlagType, value: Cell): void {
   raiseFlag(on, type, `${type}: "${String(value).trim()}"`)
 }
 

@@ -20,8 +20,8 @@ export function flagMissingDetails(matchedTrees: MatchedTree[]): void {
   }
 }
 
-function flagDate(on: Flagged, what: string, cell: Cell): void {
+function flagDate(on: Flagged, what: 'DBH' | 'Feature height', cell: Cell): void {
   if (!isDate(cell)) return
-  const type = `${what} is a date`
+  const type = `${what} is a date` as const
   raiseFlag(on, type, `${type} (${cell}): Excel probably changed a range such as 2-3 into a date`)
 }

@@ -1,6 +1,6 @@
 const STEPS = [
   [2, 'What was found', 'Trees, PRFs, and any that don’t match.'],
-  [3, 'Check', 'Missing information, a map of the trees, and every row.'],
+  [3, 'Check', 'Anything missing or changed, a map of the trees, and every row.'],
   [4, 'Save', 'One All GLTA spreadsheet, as Excel or CSV.'],
 ] as const
 

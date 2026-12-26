@@ -92,6 +92,7 @@ Project, Tree ID, Proposed Tree ID, OBJECTID, Tree Species, Tree Description, DB
 - X and Y hold the coordinate pair that was used, with any decimals.
 - OSGR names the 1 m square the tree is in, so decimals are cut off, not rounded.
 - `Missing information` lists every flag for the row in plain words. Meaning is never carried by formatting: no highlighting, so Excel and CSV say the same thing.
+- On screen the flags are grouped by type under **Things to check**, because many of them are changes or mismatches rather than gaps. Each type is explained in a line, and opens to show its trees. The column keeps its name.
 - Also flagged: missing species, DBH, feature type, height, orientation or rating, and a DBH of 0. A height of 0 is allowed, because a feature can be at ground level.
 - A date in Feature Height or DBH is kept and flagged: Excel probably turned a range such as 2-3 into it.
 - CSV is UTF-8 with a byte order mark, so Excel opens accents and symbols correctly.

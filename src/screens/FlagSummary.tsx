@@ -1,19 +1,20 @@
 import type { FlagGroup, FlaggedTree } from '../pipeline/flags.ts'
+import { FLAG_TYPES } from '../pipeline/flagTypes.ts'
 
 /** Every type of flag on one line each, which opens to show its trees. */
 export function FlagSummary({ groups }: { groups: FlagGroup[] }) {
   return (
     <section aria-labelledby="flags">
       <h3 id="flags" className="font-display text-2xl leading-none font-bold">
-        Missing information
+        Things to check
       </h3>
       {groups.length === 0 ? (
-        <p className="mt-2 text-ink-soft">Nothing to check: no row has a flag.</p>
+        <p className="mt-2 text-ink-soft">Nothing to check.</p>
       ) : (
         <>
           <p className="mt-2 text-ink-soft">
-            Open a flag to see its trees. Each row's flags are also in the Missing information
-            column of the file.
+            Anything that is missing, looks wrong or was changed. Open one to see its trees. The saved
+            file says the same for each row, in its Missing information column.
           </p>
           <ul className="mt-3 border-t border-rule">
             {groups.map((group) => (
@@ -34,10 +35,13 @@ function FlagLine({ type, rows, trees }: FlagGroup) {
   return (
     <details className="group">
       <summary className="flex cursor-pointer list-none items-baseline gap-x-3 px-1 py-2 hover:bg-paper-shade [&::-webkit-details-marker]:hidden">
-        <svg viewBox="0 0 10 10" className="size-2.5 shrink-0 self-center group-open:rotate-90" aria-hidden="true">
+        <svg viewBox="0 0 10 10" className="size-2.5 shrink-0 group-open:rotate-90" aria-hidden="true">
           <path d="M2 0 9 5 2 10Z" fill="currentColor" />
         </svg>
-        <span className="grow font-medium">{type}</span>
+        <span className="min-w-0 grow">
+          <span className="block font-medium">{type}</span>
+          <span className="block max-w-[80ch] text-sm text-ink-soft">{FLAG_TYPES[type]}</span>
+        </span>
         <span className="shrink-0 text-sm whitespace-nowrap text-ink-soft tabular-nums">
           {count(rows, 'row')}, {count(trees.length, 'tree')}
         </span>
