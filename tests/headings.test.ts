@@ -34,3 +34,55 @@ test('names the columns it could not find, which are left blank', async () => {
 
   expect(finished(result).columnsNotFound).toEqual(['DBH_cm', 'Feature Orientation'])
 })
+
+test('recognises the abbreviated headings of the GLTA field form', async () => {
+  const result = await processRows(
+    [
+      {
+        'OBJECTID *': 7,
+        ProjectSite: 'Example Wood',
+        Species: 'Oak',
+        TreeDescription: 'Mature',
+        DBH: 85,
+        TreeSafetyComments: 'Dead limb',
+        'GlobalID *': 'tree-oak',
+      },
+    ],
+    [
+      {
+        FeatRef: 'a',
+        FeatDescription: 'Wound',
+        FeatHeight: 4,
+        FeatOrientation: 'South',
+        GLTAHibernation: 'No',
+        GLTAFeatureLoc: 'Stem',
+        GLTAPossible2Climb: 'Yes',
+        GLTAEvidence: 'Staining',
+        GLTALimitations: 'Ivy',
+        GLTANotes: 'Extends upwards',
+        GlobalIDLinkSite: 'tree-oak',
+      },
+    ],
+  )
+
+  expect(finished(result).columnsNotFound).toEqual([])
+  expect(finished(result).rows).toMatchObject([
+    {
+      Project: 'Example Wood',
+      'Tree Species': 'Oak',
+      'Tree Description': 'Mature',
+      DBH_cm: 85,
+      Tree_safety_comment: 'Dead limb',
+      'Feature Reference': 'a',
+      'Feature Description': 'Wound',
+      'Feature Height': 4,
+      'Feature Orientation': 'South',
+      'GLTA Hibernation': 'No',
+      'GLTA Feature Location': 'Stem',
+      'GLTA Possible to Climb': 'Yes',
+      'GLTA Evidence': 'Staining',
+      'GLTA Limitations': 'Ivy',
+      'GLTA Notes': 'Extends upwards',
+    },
+  ])
+})

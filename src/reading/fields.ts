@@ -3,24 +3,24 @@ import type { Cell, Table } from './readTable.ts'
 /** What the app needs from the tree file, and the headings each field goes by, best first. */
 export const TREE_FIELDS = {
   globalId: ['GlobalID'],
-  project: ['Project', 'Project Name'],
+  project: ['Project', 'ProjectSite', 'Project Name'],
   objectId: ['OBJECTID'],
   species: ['Tree Species', 'Species'],
   description: ['Tree Description', 'Description'],
   dbh: ['DBH_cm', 'DBH'],
-  safetyComment: ['Tree_safety_comment', 'Safety comment'],
+  safetyComment: ['Tree_safety_comment', 'TreeSafetyComments', 'Safety comment'],
 } satisfies FieldHeadings
 
 /** What the app needs from the PRF file, and the headings each field goes by, best first. */
 export const PRF_FIELDS = {
   linkedTreeId: ['GlobalIDLinkSite', 'GlobalIDLinks'],
   featureReference: ['Feature Reference', 'Feature Ref', 'FeatRef'],
-  description: ['Feature Description', 'Description'],
-  height: ['Feature Height', 'Height'],
-  orientation: ['Feature Orientation', 'Orientation'],
+  description: ['Feature Description', 'FeatDescription', 'Description'],
+  height: ['Feature Height', 'FeatHeight', 'Height'],
+  orientation: ['Feature Orientation', 'FeatOrientation', 'Orientation'],
   hibernation: ['GLTA Hibernation', 'Hibernation'],
-  location: ['GLTA Feature Location', 'Feature Location'],
-  possibleToClimb: ['GLTA Possible to Climb', 'Possible to Climb'],
+  location: ['GLTA Feature Location', 'GLTAFeatureLoc', 'Feature Location'],
+  possibleToClimb: ['GLTA Possible to Climb', 'GLTAPossible2Climb', 'Possible to Climb'],
   evidence: ['GLTA Evidence', 'Evidence'],
   limitations: ['GLTA Limitations', 'Limitations'],
   notes: ['GLTA Notes', 'Notes'],
