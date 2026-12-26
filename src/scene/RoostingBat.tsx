@@ -1,6 +1,6 @@
 /**
- * A brown long-eared bat looking out of the knot-hole. Asleep, it folds its long ears down. Awake,
- * it looks up and they unfold.
+ * A brown long-eared bat looking out of the knot-hole. Its long, pointed ears nearly meet in the
+ * middle. Asleep, it sweeps them back. Awake, it looks up and they stand tall.
  */
 export function RoostingBat({ awake }: { awake: boolean }) {
   return (
@@ -8,14 +8,21 @@ export function RoostingBat({ awake }: { awake: boolean }) {
       <path className="fur-shade" d="M-27 60C-31 30-22 6 0 6S31 30 27 60Z" />
       {[1, -1].map((side) => (
         <g key={side} transform={`scale(${side} 1)`}>
-          <g className="folded-ear">
-            <path className="ear" d="M8-13C18-20 31-15 38-1 41 6 37 11 31 7 25 1 17-3 12-4Z" />
-            <path className="ribs" d="M18-13 19-6M25-11 24-3M32-6 29 1" />
+          <path className="folded-wing" d="M32 62C37 40 34 22 25 15 17 24 9 42 5 62Z" />
+          <path className="folded-fingers" d="M25 15C29 30 29 46 27 62M25 15C22 32 18 48 14 62M25 15C24 10 19 9 17 13" />
+        </g>
+      ))}
+      {[1, -1].map((side) => (
+        <g key={side} transform={`scale(${side} 1)`}>
+          <g className="resting-ear">
+            <path className="ear" d="M2-13C5-27 16-38 34-43 38-28 33-12 19-2Z" />
+            <path className="inside-ear" d="M8-15C11-25 20-33 31-37 32-26 28-15 18-8Z" />
+            <path className="ribs" d="M20-32 30-28M15-26 28-21M12-20 24-14" />
           </g>
           <g className="open-ear">
-            <path className="ear" d="M0-13C-1-40 6-66 20-70 34-64 36-28 18-3Z" />
-            <path className="inside-ear" d="M5-17C5-38 11-58 20-63 28-56 29-30 16-9Z" />
-            <path className="ribs" d="M11-50 26-52M8-42 28-44M7-34 27-35M7-26 25-27" />
+            <path className="ear" d="M1-12C-1-36 7-60 24-76 37-57 38-26 19-2Z" />
+            <path className="inside-ear" d="M6-16C5-36 11-54 23-67 31-52 31-28 17-8Z" />
+            <path className="ribs" d="M16-56 28-54M11-46 30-44M9-36 30-34M8-26 26-25" />
           </g>
           <path className="tragus" d="M8-9C7-15 9-18 12-19 15-17 16-12 15-7Z" />
         </g>
