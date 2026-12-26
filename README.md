@@ -20,7 +20,7 @@ You get one row per PRF with its tree's details, a Proposed Tree ID numbered nor
 - **iPhone or iPad:** Share, then Add to Home Screen.
 - **Android, Chrome:** the three-dot menu, then Add to Home screen or Install app.
 
-Your files are read and written on your own computer. The app has no server and no analytics. The one thing it asks another site for is the map under the trees, from [OpenFreeMap](https://openfreemap.org/privacy/), which can tell roughly which area you look at but is never sent your files or trees. Hide map stops that, and the choice is remembered.
+Your files are read and written on your own computer. The app has no server and no analytics. The one thing it asks another site for is the map under the trees, from [OpenFreeMap](https://openfreemap.org/privacy/), which can tell roughly which area you look at but is never sent your files or trees. Hide map stops that, and the choice is remembered. Pressing Satellite does the same with [Esri](https://www.esri.com/en-us/privacy/overview), whose [terms](https://www.esri.com/en-us/legal/requirements/arcgis-location-platform-agreement) apply to the pictures.
 
 The full rules are in the [spec](docs/SPEC.md), and the terms in the [glossary](GLOSSARY.md).
 
@@ -35,6 +35,10 @@ npm run art      # redraws the artwork in src/art/ from the scripts in art/
 npm test
 npm run build    # type check, then the production build in dist/
 ```
+
+### Satellite view
+
+The satellite pictures need an API key from a free [ArcGIS Location Platform](https://location.arcgis.com/) account, limited to this site's address and to basemaps. The published app takes it from the repository secret `ESRI_API_KEY`. To use it locally, put `VITE_ESRI_KEY=…` in `.env.local`. Without a key the app works the same, but has no Satellite button. A key lasts a year at most.
 
 ## Fonts and artwork
 

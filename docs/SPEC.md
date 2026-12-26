@@ -98,8 +98,9 @@ Each tree with a usable position is drawn on a map, with its Proposed Tree ID an
 
 - PRF-M is a red triangle, PRF-I an orange one and PRF a yellow one. FAR is a purple diamond, NONE a grey cross, and a tree with no recognised rating a white circle.
 - The map is on by default. Hide map leaves the trees on a plain background and asks no other site for anything. The choice is remembered.
-- A note says that OpenFreeMap can tell roughly which area is being looked at. It is never sent a file, a tree or an ID.
-- If the map can't be loaded, the app says so and shows the trees on the plain background.
+- A Map / Satellite switch in the top right corner changes to pictures from Esri. The app always starts on Map, and goes back to it when the trees change, so Esri is only contacted about places it was chosen for.
+- A note says that the service in use can tell roughly which area is being looked at. It is never sent a file, a tree or an ID.
+- If the map or the pictures can't be loaded, the app says so and shows the trees on the plain background.
 - Trees can be about 5 m out on the map. The spreadsheet's positions are not affected.
 
 ## Look

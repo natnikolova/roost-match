@@ -1,16 +1,14 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef } from 'react'
 import type { Map } from 'maplibre-gl'
 import type { MapPlane } from './mapPlane.ts'
+import { CLOSEST_PICTURES, STYLE_URLS, type MapStyle } from './mapStyles.ts'
 import type { View } from './view.ts'
 
-/**
- * Free, with no key, cookies or tracking. It is asked for squares of map, so it could tell roughly
- * which area is being looked at, but is never sent a tree. See docs/adr/0004.
- */
-const STYLE = 'https://tiles.openfreemap.org/styles/bright'
 const CLOSEST_ZOOM = 24
 
 interface Props {
+  /** To change it, give the component another key, so that it starts again. */
+  mapStyle: MapStyle
   plane: MapPlane
   view: View
   onReady: () => void
@@ -19,9 +17,10 @@ interface Props {
 }
 
 /** The map under the trees. It only follows the plot, which does all the zooming and moving. */
-export function BackgroundMap({ plane, view, onReady, onFail }: Props) {
+export function BackgroundMap({ mapStyle, plane, view, onReady, onFail }: Props) {
   const holder = useRef<HTMLDivElement>(null)
   const map = useRef<Map | null>(null)
+  const styleUrl = useEffectEvent(() => STYLE_URLS[mapStyle])
   const camera = useEffectEvent(() => plane.cameraFor(view))
   const ready = useEffectEvent(onReady)
   const fail = useEffectEvent(onFail)
@@ -33,7 +32,6 @@ export function BackgroundMap({ plane, view, onReady, onFail }: Props) {
       if (!wanted || !holder.current) return
       const started = new library.Map({
         container: holder.current,
-        style: STYLE,
         interactive: false,
         attributionControl: false,
         maxZoom: CLOSEST_ZOOM,
@@ -44,6 +42,14 @@ export function BackgroundMap({ plane, view, onReady, onFail }: Props) {
       // Shops, bus stops and the like would only get in the way of the trees.
       started.once('style.load', () => {
         for (const { id } of started.getStyle().layers) if (id.startsWith('poi_')) started.removeLayer(id)
+      })
+      started.setStyle(styleUrl(), {
+        transformStyle: (_, next) => {
+          for (const source of Object.values(next.sources)) {
+            if (source.type === 'raster') source.maxzoom = Math.min(source.maxzoom ?? CLOSEST_PICTURES, CLOSEST_PICTURES)
+          }
+          return next
+        },
       })
       let drawn = false
       started.once('load', () => {
