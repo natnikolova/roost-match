@@ -39,7 +39,7 @@ const widthOf = (columns: readonly OutputColumn[]) =>
 export const PreviewTable = memo(function PreviewTable({ rows }: { rows: OutputRow[] }) {
   const shaded = shadeByTree(rows)
   return (
-    <section aria-labelledby="preview" className="col-span-full min-w-0">
+    <section aria-labelledby="preview" className="min-w-0">
       <h3 id="preview" className="font-display text-2xl leading-none font-bold">
         Preview of All GLTA
       </h3>

@@ -46,7 +46,7 @@ export function Review({ survey, picking }: { survey: FinishedSurvey; picking: C
       </Step>
       {rows.length > 0 && (
         <Step number={3} title="Check">
-          <div className="grid gap-x-8 gap-y-8 @6xl:grid-cols-[minmax(0,5fr)_minmax(0,8fr)]">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-y-8">
             <FlagSummary groups={flagGroups} />
             <TreePlot trees={trees} />
             <PreviewTable rows={rows} />
