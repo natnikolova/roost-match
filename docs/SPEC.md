@@ -106,7 +106,7 @@ Each tree with a usable position is drawn on a map, with its Proposed Tree ID an
 
 "Dusk survey": deep blue-green sky, moon, tree silhouettes, and bats that fly out of a knot-hole when the file is ready. Tables sit on a light panel. Animation is off for people who have reduced motion turned on.
 
-- The bats sleep until they are clicked, which opens their eyes. Nothing else on the page wakes them. Clicking them again sends them out, and about 10 seconds later they are back and settled. Saving sends the whole colony out: the two that live in the hole come back, and a few stay hunting by the moon until the files change.
+- The bats sleep until they are clicked, which opens their eyes. Nothing else on the page wakes them. Left alone, they go back to sleep after 20 seconds. Clicking them again sends them out, and about 10 seconds later they are back and settled. Saving sends the whole colony out: the two that live in the hole come back, and a few stay hunting by the moon until the files change.
 - An owl crosses the sky now and then. While it is about, the bats hide with only their ears and the tops of their eyes showing, and look around. Their ears stay the same size whatever they are doing.
 - A small pine marten trots through the undergrowth now and then. Clicked, it stops and looks at you for a few seconds, then trots on.
 - None of this moves for people who have reduced motion turned on, or while the page is in a background tab.

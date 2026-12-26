@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { prefersStillness } from './motion.ts'
 
 /** One outing: some bats leave the knot-hole, and the two that live there come back. */
@@ -11,6 +11,8 @@ export interface Flight {
 export const RESIDENTS = 2
 /** How many pour out when a file has been saved. */
 const COLONY = 9
+/** Left alone for this long after being woken, they nod off again. In milliseconds. */
+const STAY_AWAKE = 20_000
 
 /** What the bats in the knot-hole are up to. */
 export function useBats() {
@@ -18,6 +20,12 @@ export function useBats() {
   const [flight, setFlight] = useState<Flight | null>(null)
   /** The rest of the colony stay out hunting by the moon after a save. */
   const [hunting, setHunting] = useState(false)
+
+  useEffect(() => {
+    if (!woken || flight) return
+    const timer = setTimeout(() => setWoken(false), STAY_AWAKE)
+    return () => clearTimeout(timer)
+  }, [woken, flight])
 
   const leave = (bats: number) => {
     if (!prefersStillness()) setFlight((latest) => ({ id: (latest?.id ?? 0) + 1, bats }))
