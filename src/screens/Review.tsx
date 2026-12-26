@@ -1,6 +1,6 @@
 import type { FinishedSurvey } from '../processSurvey.ts'
-import { DownloadButton } from './DownloadButton.tsx'
 import { PreviewTable } from './PreviewTable.tsx'
+import { SaveControls } from './SaveControls.tsx'
 import { Totals } from './Totals.tsx'
 
 export function Review({ survey }: { survey: FinishedSurvey }) {
@@ -15,7 +15,7 @@ export function Review({ survey }: { survey: FinishedSurvey }) {
       )}
       {rows.length > 0 ? (
         <>
-          <DownloadButton rows={rows} />
+          <SaveControls rows={rows} />
           <PreviewTable rows={rows} />
         </>
       ) : (
