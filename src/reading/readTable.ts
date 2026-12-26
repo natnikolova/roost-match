@@ -18,9 +18,11 @@ export function isEmpty(cell: Cell): boolean {
 
 /** A file's cells, exactly as exported: one heading row, then the data rows. */
 export interface Table {
+  /** What to call it in a message: the file's name, with the sheet's where there are several. */
+  name: string
   headings: string[]
   rows: TableRow[]
-  /** What to say on screen about how the file was read. */
+  /** What to say on screen about how it was read. */
   notices: string[]
 }
 

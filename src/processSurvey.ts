@@ -110,15 +110,15 @@ export async function processSurvey(files: SurveyFiles, choices: ColumnChoices =
   const missingColumns: string[] = []
   if (treeColumns.globalId === undefined)
     missingColumns.push(
-      `${files.trees.name} has no GlobalID column, which links trees to their PRFs. Choose the right column, or check this is the tree file. ${headingsFound(treeTable)}`,
+      `${treeTable.name} has no GlobalID column, which links trees to their PRFs. Choose the right column, or check this is the tree file. ${headingsFound(treeTable)}`,
     )
   if (coordinatePairs.length === 0)
     missingColumns.push(
-      `${files.trees.name} has no pair of coordinate columns, which say where the trees are in British National Grid. Choose the right columns. ${headingsFound(treeTable)}`,
+      `${treeTable.name} has no pair of coordinate columns, which say where the trees are in British National Grid. Choose the right columns. ${headingsFound(treeTable)}`,
     )
   if (prfColumns.linkedTreeId === undefined)
     missingColumns.push(
-      `${files.prfs.name} has no GlobalIDLinkSite column, which links PRFs to their trees. Choose the right column, or check this is the PRF file. ${headingsFound(prfTable)}`,
+      `${prfTable.name} has no GlobalIDLinkSite column, which links PRFs to their trees. Choose the right column, or check this is the PRF file. ${headingsFound(prfTable)}`,
     )
   if (missingColumns.length > 0) return stop(missingColumns)
 
@@ -137,19 +137,19 @@ export async function processSurvey(files: SurveyFiles, choices: ColumnChoices =
   if (repeatedTrees[0] && pickedId !== undefined)
     return stop([wrongIdColumnError(columnName(treeTable, pickedId), repeatedTrees[0])])
   if (repeatedTrees.length > 0)
-    return stop(repeatedTrees.map((sameId) => repeatedTreeError(files.trees, sameId)))
+    return stop(repeatedTrees.map((sameId) => repeatedTreeError(treeTable, sameId)))
 
   const pairInDegrees = findPairInDegrees(trees, coordinatePairs)
   if (pairInDegrees)
     return stop([
-      `${files.trees.name}: the ${headingsOf(pairInDegrees)} columns look like latitude/longitude. British National Grid is needed, with positions in metres such as 400000, 300000. ${pairRecognised ? 'Export' : 'Choose other columns, or export'} the trees again in British National Grid.`,
+      `${treeTable.name}: the ${headingsOf(pairInDegrees)} columns look like latitude/longitude. British National Grid is needed, with positions in metres such as 400000, 300000. ${pairRecognised ? 'Export' : 'Choose other columns, or export'} the trees again in British National Grid.`,
     ])
 
   const { matchedTrees, unmatchedPrfs } = matchPrfs(trees, prfs)
   const notices = [
     ...treeTable.notices,
     ...prfTable.notices,
-    ...describeRowsLeftOut(files.trees, notTrees),
+    ...describeRowsLeftOut(treeTable, notTrees),
   ]
 
   const treesWithoutPrfs = matchedTrees.filter(({ prfs }) => prfs.length === 0).map(({ tree }) => tree)
@@ -213,12 +213,12 @@ function isTree(row: Tree, coordinatePairs: CoordinatePair[]): boolean {
   return !cells.every(isMissing)
 }
 
-function describeRowsLeftOut(file: SourceFile, rows: Tree[]): string[] {
+function describeRowsLeftOut(table: Table, rows: Tree[]): string[] {
   if (rows.length === 0) return []
   const which = capitalised(rowsNumbered(rows.map(({ rowNumber }) => rowNumber), MOST_ROWS))
   const say = rows.length === 1 ? ['has', 'it is', 'a tree'] : ['have', 'they are', 'trees']
   return [
-    `${which} of ${file.name} ${say[0]} no GlobalID and no coordinates, so ${say[1]} left out and not counted as ${say[2]}.`,
+    `${which} of ${table.name} ${say[0]} no GlobalID and no coordinates, so ${say[1]} left out and not counted as ${say[2]}.`,
   ]
 }
 
@@ -229,9 +229,9 @@ function headingsFound(table: Table): string {
   return `Headings found: ${table.headings.filter((heading) => heading.trim() !== '').join(', ')}.`
 }
 
-function repeatedTreeError(file: SourceFile, trees: Tree[]): string {
+function repeatedTreeError(table: Table, trees: Tree[]): string {
   const rows = listOf(trees.map((tree) => String(tree.rowNumber)))
-  return `${file.name}: rows ${rows} have the same GlobalID (${trees[0]?.globalId}). Each tree needs its own GlobalID, so remove or correct the repeated tree.`
+  return `${table.name}: rows ${rows} have the same GlobalID (${trees[0]?.globalId}). Each tree needs its own GlobalID, so remove or correct the repeated tree.`
 }
 
 /** Said once, because a column that isn't a GlobalID can repeat every one of its values. */
