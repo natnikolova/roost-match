@@ -1,8 +1,22 @@
 import { madeUpExcelFile, type MadeUpRow } from '../samples/files.ts'
 import { processSurvey, type SurveyResult } from '../src/processSurvey.ts'
 
-/** Processes made-up tree and PRF rows as if they had been exported to Excel. */
+/** Somewhere for trees to be, for tests that aren't about positions. */
+const SOMEWHERE = { Easting: 400000, Northing: 300000 }
+
+/**
+ * Processes made-up tree and PRF rows as if they had been exported to Excel. Every tree is given
+ * the same Easting and Northing unless it has its own.
+ */
 export async function processRows(trees: MadeUpRow[], prfs: MadeUpRow[]): Promise<SurveyResult> {
+  return processRowsAsGiven(
+    trees.map((tree) => ({ ...SOMEWHERE, ...tree })),
+    prfs,
+  )
+}
+
+/** The same, but with only the columns given. */
+export async function processRowsAsGiven(trees: MadeUpRow[], prfs: MadeUpRow[]): Promise<SurveyResult> {
   return processSurvey({
     trees: await madeUpExcelFile('trees.xlsx', trees),
     prfs: await madeUpExcelFile('prfs.xlsx', prfs),

@@ -19,7 +19,8 @@ Target browsers: Chrome and Edge on a computer.
 - Easting/Northing is used when the file has both columns, otherwise X/Y. The app says which pair it used.
 - A tree with a blank Easting or Northing uses its X/Y instead. The row is not flagged.
 - If no pair is recognised, the app stops, lists the headings it found, and offers the column picker.
-- If the values look like latitude/longitude, the app stops and says British National Grid is needed.
+- If the values look like latitude/longitude, the app stops and says British National Grid is needed. That takes more than half of the trees; fewer are flagged one by one as outside GB.
+- Coordinates can be numbers or text, with spaces or with commas between thousands. A tree whose coordinates can't be read as numbers is flagged with what was typed.
 
 ## Matching
 
@@ -55,7 +56,8 @@ One sheet, `All GLTA`, in a file named `All GLTA - <Project> - <date>`, saved as
 
 Project, Tree ID, Proposed Tree ID, OBJECTID, Tree Species, Tree Description, DBH_cm, Tree_safety_comment, Indicative Tree PRF, Feature Reference, Feature Description, Feature Height, Feature Orientation, Feature PRF, GLTA Hibernation, GLTA Feature Location, GLTA Possible to Climb, GLTA Evidence, GLTA Limitations, GLTA Notes, X, Y, OSGR, Missing information
 
-- X and Y hold the coordinate pair that was used.
+- X and Y hold the coordinate pair that was used, with any decimals.
+- OSGR names the 1 m square the tree is in, so decimals are cut off, not rounded.
 - `Missing information` lists every flag for the row in plain words. Meaning is never carried by formatting: no highlighting, so Excel and CSV say exactly the same thing.
 - Also flagged: missing species, DBH, feature type, height, orientation or rating.
 - CSV is UTF-8 with a byte order mark, so Excel opens accents and symbols correctly.

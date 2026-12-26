@@ -9,6 +9,8 @@ const TREE = {
   GlobalID: 'tree-oak',
   Project: 'Example Wood',
   'Tree Species': 'Oak',
+  Easting: 325183,
+  Northing: 673539.5,
   'Tree Description': 'Mature oak, <ivy> & deadwood',
   DBH_cm: 85.5,
   Tree_safety_comment: '<Null>',
@@ -53,9 +55,9 @@ test('fills every column in the spec, in order, leaving later work blank and <Nu
     ['GLTA Evidence', '<Null>'],
     ['GLTA Limitations', '=1+1'],
     ['GLTA Notes', ' Café side, 2–3 m '],
-    ['X', null],
-    ['Y', null],
-    ['OSGR', null],
+    ['X', 325183],
+    ['Y', 673539.5],
+    ['OSGR', 'NT2518373539'],
     ['Missing information', null],
   ])
 })

@@ -103,7 +103,7 @@ test('stops when either ID column is missing, and lists the headings it found', 
   )
 
   expect(stopped(result)).toEqual([
-    'trees.xlsx has no GlobalID column, which links trees to their PRFs. Rename the right column to GlobalID, or check this is the tree file. Headings found: OBJECTID, Tree Species, GlobalIDLinkSite.',
+    'trees.xlsx has no GlobalID column, which links trees to their PRFs. Rename the right column to GlobalID, or check this is the tree file. Headings found: Easting, Northing, OBJECTID, Tree Species, GlobalIDLinkSite.',
     'prfs.xlsx has no GlobalIDLinkSite column, which links PRFs to their trees. Rename the right column to GlobalIDLinkSite, or check this is the PRF file. Headings found: GlobalID, Feature Reference.',
   ])
 })

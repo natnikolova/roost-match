@@ -1,4 +1,7 @@
 import type { Flagged } from '../pipeline/flags.ts'
+import type { Position } from '../pipeline/gridReference.ts'
+import type { NoPosition } from '../pipeline/positions.ts'
+import { COORDINATE_FIELDS } from './coordinateColumns.ts'
 import type { Cell, Table } from './readTable.ts'
 
 /** What the app needs from the tree file, and the headings each field goes by, best first. */
@@ -10,6 +13,7 @@ export const TREE_FIELDS = {
   description: ['Tree Description', 'Description'],
   dbh: ['DBH_cm', 'DBH'],
   safetyComment: ['Tree_safety_comment', 'TreeSafetyComments', 'Safety comment'],
+  ...COORDINATE_FIELDS,
 } satisfies FieldHeadings
 
 /** What the app needs from the PRF file, and the headings each field goes by, best first. */
@@ -28,6 +32,9 @@ export const PRF_FIELDS = {
   notes: ['GLTA Notes', 'Notes'],
 } satisfies FieldHeadings
 
+/** Fields that are only checked or worked with. All GLTA has no column that they would leave blank. */
+const FIELDS_WITHOUT_A_COLUMN = Object.keys(COORDINATE_FIELDS)
+
 type FieldHeadings = Record<string, string[]>
 type FieldRecord<Fields extends FieldHeadings> = Record<keyof Fields, Cell> &
   Flagged & {
@@ -35,7 +42,10 @@ type FieldRecord<Fields extends FieldHeadings> = Record<keyof Fields, Cell> &
     rowNumber: number
   }
 
-export type Tree = FieldRecord<typeof TREE_FIELDS>
+export type Tree = FieldRecord<typeof TREE_FIELDS> & {
+  /** Where the tree is, or why that isn't known. Set by `locateTrees`. */
+  position?: Position | NoPosition
+}
 export type Prf = FieldRecord<typeof PRF_FIELDS>
 
 /** Which column of the file holds each field. A field that isn't in the file is left out. */
@@ -54,14 +64,14 @@ export function recogniseColumns<Fields extends FieldHeadings>(
   return columns
 }
 
-/** The preferred headings of the fields that aren't in the file. */
+/** The preferred headings of the fields that All GLTA shows but the file doesn't have. */
 export function headingsNotFound<Fields extends FieldHeadings>(
   fields: Fields,
   columns: RecognisedColumns<Fields>,
 ): string[] {
-  return Object.entries(fields).flatMap(([field, [preferred]]) =>
-    columns[field] === undefined && preferred !== undefined ? [preferred] : [],
-  )
+  return Object.entries(fields)
+    .filter(([field]) => columns[field] === undefined && !FIELDS_WITHOUT_A_COLUMN.includes(field))
+    .flatMap(([, [preferred]]) => preferred ?? [])
 }
 
 /** Headings match on their letters and digits alone, so "DBH_cm *" is the same as "dbh cm". */

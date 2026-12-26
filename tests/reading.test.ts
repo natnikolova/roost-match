@@ -5,7 +5,7 @@ import { processSurvey } from '../src/processSurvey.ts'
 import { finished, stopped } from './survey.ts'
 
 const TREES = [
-  { OBJECTID: 7, GlobalID: 'tree-oak', 'Tree Species': 'Oak', 'Tree Description': 'Old, "leaning"\nand hollow', DBH_cm: 85.5 },
+  { OBJECTID: 7, GlobalID: 'tree-oak', 'Tree Species': 'Oak', 'Tree Description': 'Old, "leaning"\nand hollow', DBH_cm: 85.5, Easting: 325183.25, Northing: 673539 },
 ]
 const PRFS = [
   { GlobalIDLinkSite: 'tree-oak', 'Feature Reference': 'a', 'GLTA Notes': 'Café side, 2–3 m', 'GLTA Evidence': '<Null>' },
@@ -37,7 +37,7 @@ test('reads accents in a CSV saved by Excel as Windows-1252', async () => {
 })
 
 test('points to rows by their number in the file, counting blank rows', async () => {
-  const trees = 'OBJECTID,GlobalID\r\n,\r\n7,tree-oak\r\n8,tree-oak\r\n\r\n'
+  const trees = 'OBJECTID,GlobalID,X,Y\r\n,,,\r\n7,tree-oak,1,1\r\n8,tree-oak,1,1\r\n\r\n'
   const result = await processSurvey({
     trees: { name: 'trees.csv', bytes: new TextEncoder().encode(trees) },
     prfs: madeUpCsvFile('prfs.csv', PRFS),
@@ -48,7 +48,7 @@ test('points to rows by their number in the file, counting blank rows', async ()
 
 test('counts trees and PRFs without blank rows', async () => {
   const result = await processSurvey({
-    trees: { name: 'trees.csv', bytes: new TextEncoder().encode('OBJECTID,GlobalID\r\n7,tree-oak\r\n,\r\n') },
+    trees: { name: 'trees.csv', bytes: new TextEncoder().encode('OBJECTID,GlobalID,X,Y\r\n7,tree-oak,325183,673539\r\n,,,\r\n') },
     prfs: { name: 'prfs.csv', bytes: new TextEncoder().encode('GlobalIDLinkSite,FeatRef\r\n,\r\ntree-oak,a\r\n') },
   })
 

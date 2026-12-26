@@ -2,6 +2,8 @@ import { groupFlags, type FlagGroup } from './pipeline/flags.ts'
 import { findRepeatedTrees, matchPrfs } from './pipeline/matchPrfs.ts'
 import { flagMissingDetails } from './pipeline/missingDetails.ts'
 import { toOutputRows, type OutputRow } from './pipeline/outputRows.ts'
+import { findPairInDegrees, locateTrees } from './pipeline/positions.ts'
+import { coordinatePairsIn, headingsOf } from './reading/coordinateColumns.ts'
 import {
   headingsNotFound,
   PRF_FIELDS,
@@ -52,16 +54,22 @@ export async function processSurvey(files: SurveyFiles): Promise<SurveyResult> {
   const treeColumns = recogniseColumns(treeTable, TREE_FIELDS)
   const prfColumns = recogniseColumns(prfTable, PRF_FIELDS)
 
-  const missingIds: string[] = []
+  const coordinatePairs = coordinatePairsIn(treeTable, treeColumns)
+
+  const missingColumns: string[] = []
   if (treeColumns.globalId === undefined)
-    missingIds.push(
+    missingColumns.push(
       `${files.trees.name} has no GlobalID column, which links trees to their PRFs. Rename the right column to GlobalID, or check this is the tree file. ${headingsFound(treeTable)}`,
     )
+  if (coordinatePairs.length === 0)
+    missingColumns.push(
+      `${files.trees.name} has no pair of coordinate columns, which say where the trees are in British National Grid. Rename the right columns to Easting and Northing, or to X and Y. ${headingsFound(treeTable)}`,
+    )
   if (prfColumns.linkedTreeId === undefined)
-    missingIds.push(
+    missingColumns.push(
       `${files.prfs.name} has no GlobalIDLinkSite column, which links PRFs to their trees. Rename the right column to GlobalIDLinkSite, or check this is the PRF file. ${headingsFound(prfTable)}`,
     )
-  if (missingIds.length > 0) return stop(missingIds)
+  if (missingColumns.length > 0) return stop(missingColumns)
 
   const trees = toRecords(treeTable, TREE_FIELDS, treeColumns)
   const prfs = toRecords(prfTable, PRF_FIELDS, prfColumns)
@@ -70,8 +78,16 @@ export async function processSurvey(files: SurveyFiles): Promise<SurveyResult> {
   if (repeatedTrees.length > 0)
     return stop(repeatedTrees.map((sameId) => repeatedTreeError(files.trees, sameId)))
 
+  const pairInDegrees = findPairInDegrees(trees, coordinatePairs)
+  if (pairInDegrees)
+    return stop([
+      `${files.trees.name}: the ${headingsOf(pairInDegrees)} columns look like latitude/longitude. British National Grid is needed, with positions in metres such as 400000, 300000. Export the trees again in British National Grid.`,
+    ])
+
   const { matchedTrees, unmatchedPrfs } = matchPrfs(trees, prfs)
   const notices: string[] = []
+
+  notices.push(...locateTrees(trees, coordinatePairs))
 
   // Last, so that it checks the details as they will appear in the rows.
   flagMissingDetails(matchedTrees)

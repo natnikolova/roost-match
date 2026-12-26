@@ -2,6 +2,7 @@ import type { Prf, Tree } from '../reading/fields.ts'
 import type { Cell } from '../reading/readTable.ts'
 import { missingInformation } from './flags.ts'
 import type { MatchedTree } from './matchPrfs.ts'
+import { positionCells } from './positions.ts'
 
 /** The columns of All GLTA, in order. */
 export const OUTPUT_COLUMNS = [
@@ -61,9 +62,7 @@ function toOutputRow(tree: Tree, prf: Prf): OutputRow {
     'GLTA Evidence': prf.evidence,
     'GLTA Limitations': prf.limitations,
     'GLTA Notes': prf.notes,
-    'X': null, // ticket 3
-    'Y': null, // ticket 3
-    'OSGR': null, // ticket 3
+    ...positionCells(tree),
     'Missing information': missingInformation(tree, prf),
   }
 }

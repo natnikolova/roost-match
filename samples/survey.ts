@@ -11,6 +11,17 @@ const treeId = (number: number) => `00000000-0000-4000-8000-${String(number).pad
 
 const species = ['Oak', 'Ash', 'Beech', 'Sycamore', 'Scots pine', 'Alder', 'Field maple', 'Lime', 'Oak']
 
+/** Invented positions, with the faults that real ones have. */
+function madeUpPosition(number: number): MadeUpRow {
+  const across = 400000 + ((number * 37) % 10) * 25
+  const up = 300000 - ((number * 53) % 10) * 40
+  const position = { Easting: across, Northing: up, 'X cord': across + 3, 'Y cord': up - 2 }
+  if (number === 6) return { ...position, Easting: null }
+  if (number === 7) return { Easting: null, Northing: null, 'X cord': null, 'Y cord': null }
+  if (number === 8) return { ...position, Easting: across * 10 }
+  return position
+}
+
 export const MADE_UP_TREES: MadeUpRow[] = species.map((name, index) => {
   const number = index + 1
   return {
@@ -24,8 +35,7 @@ export const MADE_UP_TREES: MadeUpRow[] = species.map((name, index) => {
     'Tree Description': number === 9 ? 'Knot-hole on the stem, not recorded separately' : `Invented ${name.toLowerCase()}, no. ${number}`,
     DBH_cm: number === 4 ? null : 30 + number * 7,
     Tree_safety_comment: number === 3 ? 'Dead limb over the path' : '<Null>',
-    Easting: 400000 + number * 25,
-    Northing: 300000 - number * 40,
+    ...madeUpPosition(number),
     Creator: SURVEYOR,
   }
 })
