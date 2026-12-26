@@ -50,6 +50,21 @@ export function App() {
     setChoices(withoutFile)
   }
 
+  /** Each fresh start gets new file pickers, so that no message about an old file is left behind. */
+  const [freshStarts, setFreshStarts] = useState(0)
+  const files = useRef<HTMLElement>(null)
+  function startAgain() {
+    setTrees(null)
+    setPrfs(null)
+    setSelected({})
+    setChoices({})
+    setFreshStarts((starts) => starts + 1)
+  }
+  // The button goes away once pressed, so the keyboard carries on from the first file.
+  useEffect(() => {
+    if (freshStarts > 0) files.current?.querySelector('button')?.focus()
+  }, [freshStarts])
+
   const picking: ColumnPicking = {
     selected,
     onSelect: setSelected,
@@ -82,9 +97,16 @@ export function App() {
               device.
             </p>
           </header>
-          <section aria-labelledby="step-1" className="space-y-3">
-            <StepHeading number={1} title="Files" />
-            <div className="grid gap-5 @2xl:grid-cols-2">
+          <section ref={files} aria-labelledby="step-1" className="space-y-3">
+            <div className="flex items-center justify-between gap-4">
+              <StepHeading number={1} title="Files" />
+              {(trees || prfs) && (
+                <button type="button" className="button button-small pointer-coarse:py-2.5" onClick={startAgain}>
+                  Start again
+                </button>
+              )}
+            </div>
+            <div key={freshStarts} className="grid gap-5 @2xl:grid-cols-2">
               <FilePicker
                 label="Select tree data"
                 file={trees}

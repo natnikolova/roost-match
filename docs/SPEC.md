@@ -9,6 +9,8 @@ Status: agreed 2026-12-26. Terms are defined in [GLOSSARY.md](../GLOSSARY.md).
 3. Review: totals, flags, preview table and tree map.
 4. **Select output folder**, choose Excel or CSV, then save. If the browser blocks folder access, the file is downloaded instead.
 
+**Start again** appears beside the Files heading once a file is loaded. It clears both files, any columns picked by hand and the results. The output folder, the format and the Hide map choice are kept, and files on the computer are not touched.
+
 Target browsers: Chrome and Edge on a computer.
 
 ## Reading the files
