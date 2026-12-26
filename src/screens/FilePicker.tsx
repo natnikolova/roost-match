@@ -5,10 +5,12 @@ interface Props {
   label: string
   file: SourceFile | null
   onSelect: (file: SourceFile) => void
+  onRemove: () => void
 }
 
-export function FilePicker({ label, file, onSelect }: Props) {
+export function FilePicker({ label, file, onSelect, onRemove }: Props) {
   const input = useRef<HTMLInputElement>(null)
+  const selectButton = useRef<HTMLButtonElement>(null)
   const [unreadable, setUnreadable] = useState<string | null>(null)
 
   async function select(chosen: File) {
@@ -21,9 +23,17 @@ export function FilePicker({ label, file, onSelect }: Props) {
     }
   }
 
+  function remove() {
+    setUnreadable(null)
+    onRemove()
+    // The cross goes away with the file, so the keyboard carries on from here.
+    selectButton.current?.focus()
+  }
+
   return (
     <div className="label">
       <button
+        ref={selectButton}
         type="button"
         className={`button ${file ? '' : 'button-main'}`}
         onClick={() => input.current?.click()}
@@ -43,15 +53,30 @@ export function FilePicker({ label, file, onSelect }: Props) {
           if (chosen) void select(chosen)
         }}
       />
-      <p className="mt-2.5 text-ink-soft" aria-live="polite">
-        {file ? (
-          <>
-            Loaded: <strong className="font-semibold break-all text-ink">{file.name}</strong>
-          </>
-        ) : (
-          'No file selected (.xlsx or .csv)'
+      <div className="mt-2.5 flex items-start gap-1.5">
+        <p className="text-ink-soft" aria-live="polite">
+          {file ? (
+            <>
+              Loaded: <strong className="font-semibold break-all text-ink">{file.name}</strong>
+            </>
+          ) : (
+            'No file selected (.xlsx or .csv)'
+          )}
+        </p>
+        {file && (
+          <button
+            type="button"
+            className="remove-file"
+            aria-label={`Remove ${file.name}`}
+            title="Remove this file"
+            onClick={remove}
+          >
+            <svg viewBox="0 0 12 12" aria-hidden="true">
+              <path d="M2 2 10 10M10 2 2 10" />
+            </svg>
+          </button>
         )}
-      </p>
+      </div>
       {unreadable && (
         <p className="mt-2 font-medium text-berry" role="alert">
           {unreadable}

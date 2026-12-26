@@ -43,7 +43,7 @@ export function App() {
     resultArea.current?.focus()
   }, [result])
 
-  /** Choices are places in one particular file, so they mean nothing in the file that replaces it. */
+  /** Choices are places in one particular file, so they mean nothing once it is replaced or removed. */
   function forgetChoices(file: FileKind) {
     const withoutFile = (all: ColumnChoices) => ({ ...all, [file]: undefined })
     setSelected(withoutFile)
@@ -60,9 +60,9 @@ export function App() {
     setChoices({})
     setFreshStarts((starts) => starts + 1)
   }
-  // The button goes away once pressed, so the keyboard carries on from the first file.
+  // Start again goes away once pressed, so the keyboard carries on from the first file.
   useEffect(() => {
-    if (freshStarts > 0) files.current?.querySelector('button')?.focus()
+    if (freshStarts > 0) files.current?.querySelector<HTMLElement>('.label button')?.focus()
   }, [freshStarts])
 
   const picking: ColumnPicking = {
@@ -101,7 +101,11 @@ export function App() {
             <div className="flex items-center justify-between gap-4">
               <StepHeading number={1} title="Files" />
               {(trees || prfs) && (
-                <button type="button" className="button button-small pointer-coarse:py-2.5" onClick={startAgain}>
+                <button
+                  type="button"
+                  className="cursor-pointer py-1.5 text-lg text-mist transition-colors hover:text-moonlight pointer-coarse:py-2"
+                  onClick={startAgain}
+                >
                   Start again
                 </button>
               )}
@@ -114,12 +118,20 @@ export function App() {
                   setTrees(file)
                   forgetChoices('trees')
                 }}
+                onRemove={() => {
+                  setTrees(null)
+                  forgetChoices('trees')
+                }}
               />
               <FilePicker
                 label="Select PRF data"
                 file={prfs}
                 onSelect={(file) => {
                   setPrfs(file)
+                  forgetChoices('prfs')
+                }}
+                onRemove={() => {
+                  setPrfs(null)
                   forgetChoices('prfs')
                 }}
               />
