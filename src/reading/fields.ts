@@ -45,6 +45,8 @@ type FieldRecord<Fields extends FieldHeadings> = Record<keyof Fields, Cell> &
 export type Tree = FieldRecord<typeof TREE_FIELDS> & {
   /** Where the tree is, or why that isn't known. Set by `locateTrees`. */
   position?: Position | NoPosition
+  /** Set by `proposeTreeIds`. */
+  proposedTreeId?: string
 }
 export type Prf = FieldRecord<typeof PRF_FIELDS>
 

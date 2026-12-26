@@ -37,7 +37,7 @@ test('fills every column in the spec, in order, leaving later work blank and <Nu
   expect(Object.entries(row ?? {})).toEqual([
     ['Project', 'Example Wood'],
     ['Tree ID', null],
-    ['Proposed Tree ID', null],
+    ['Proposed Tree ID', 'T01'],
     ['OBJECTID', 7],
     ['Tree Species', 'Oak'],
     ['Tree Description', 'Mature oak, <ivy> & deadwood'],

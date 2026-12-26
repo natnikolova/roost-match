@@ -1,8 +1,11 @@
+import { flagDistantTrees } from './pipeline/distantTrees.ts'
 import { groupFlags, type FlagGroup } from './pipeline/flags.ts'
 import { findRepeatedTrees, matchPrfs } from './pipeline/matchPrfs.ts'
 import { flagMissingDetails } from './pipeline/missingDetails.ts'
 import { toOutputRows, type OutputRow } from './pipeline/outputRows.ts'
-import { findPairInDegrees, locateTrees } from './pipeline/positions.ts'
+import { findPairInDegrees, locateTrees, unlocatedLast } from './pipeline/positions.ts'
+import { proposeTreeIds } from './pipeline/proposedTreeIds.ts'
+import { summariseTrees, type TreeSummary } from './pipeline/treeSummaries.ts'
 import { coordinatePairsIn, headingsOf } from './reading/coordinateColumns.ts'
 import {
   headingsNotFound,
@@ -31,6 +34,8 @@ export interface SurveyTotals {
 export interface FinishedSurvey {
   ok: true
   rows: OutputRow[]
+  /** Every tree in the tree file, in the order of the rows. */
+  trees: TreeSummary[]
   totals: SurveyTotals
   /** What Missing information says across all rows, grouped by type of flag. */
   flagGroups: FlagGroup[]
@@ -88,20 +93,25 @@ export async function processSurvey(files: SurveyFiles): Promise<SurveyResult> {
   const notices: string[] = []
 
   notices.push(...locateTrees(trees, coordinatePairs))
+  flagDistantTrees(trees)
+  proposeTreeIds(trees)
 
   // Last, so that it checks the details as they will appear in the rows.
   flagMissingDetails(matchedTrees)
 
+  const orderedTrees = unlocatedLast(matchedTrees)
+
   return {
     ok: true,
-    rows: toOutputRows(matchedTrees),
+    rows: toOutputRows(orderedTrees),
+    trees: summariseTrees(orderedTrees),
     totals: {
       trees: trees.length,
       prfs: prfs.length,
       unmatchedPrfs: unmatchedPrfs.length,
       treesWithoutPrfs: matchedTrees.filter(({ prfs }) => prfs.length === 0).length,
     },
-    flagGroups: groupFlags(matchedTrees),
+    flagGroups: groupFlags(orderedTrees),
     notices,
     columnsNotFound: [
       ...headingsNotFound(TREE_FIELDS, treeColumns),

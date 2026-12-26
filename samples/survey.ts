@@ -16,6 +16,7 @@ function madeUpPosition(number: number): MadeUpRow {
   const across = 400000 + ((number * 37) % 10) * 25
   const up = 300000 - ((number * 53) % 10) * 40
   const position = { Easting: across, Northing: up, 'X cord': across + 3, 'Y cord': up - 2 }
+  if (number === 5) return { ...position, Northing: up + 60000 }
   if (number === 6) return { ...position, Easting: null }
   if (number === 7) return { Easting: null, Northing: null, 'X cord': null, 'Y cord': null }
   if (number === 8) return { ...position, Easting: across * 10 }

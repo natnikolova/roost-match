@@ -46,7 +46,7 @@ One row per PRF, tree details repeated. Ordered by Tree ID, or by OBJECTID when 
 **No usable position.** Proposed Tree ID is `TBC`. X, Y and OSGR say `N/A - tree outside of GB` or `N/A - missing coordinates`. PRFs are kept and the row is flagged.
 
 - "Outside GB" means outside the National Grid area (0–700,000 E, 0–1,300,000 N). This is a rectangle, so points at sea inside it are not caught.
-- A tree more than 50 km from the middle of the project is flagged as a possible recording fault, but still numbered.
+- A tree more than 50 km from the middle of the project is flagged as a possible recording fault, but still numbered. The middle is the median easting and northing, so one faulty position can't move it.
 
 **`<Null>`** is kept as exported.
 

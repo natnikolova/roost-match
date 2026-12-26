@@ -2,6 +2,7 @@ import { headingsOf, type CoordinatePair } from '../reading/coordinateColumns.ts
 import type { Tree } from '../reading/fields.ts'
 import { isMissing, type Cell } from '../reading/readTable.ts'
 import { raiseFlag } from './flags.ts'
+import type { MatchedTree } from './matchPrfs.ts'
 import { isOnNationalGrid, toGridReference, type Position } from './gridReference.ts'
 
 /** Why a tree has no usable position, as X, Y and OSGR say it. */
@@ -66,10 +67,22 @@ function describePairs([best, next]: [CoordinatePair, number][]): string[] {
   return [`${notice} ${trees} the ${headingsOf(next[0])} columns instead.`]
 }
 
+/** A tree's usable position, or null if it has none. */
+export function positionOf({ position }: Tree): Position | null {
+  return typeof position === 'object' ? position : null
+}
+
+/** Moves trees with no usable position to the end, and otherwise keeps the order. */
+export function unlocatedLast(matchedTrees: MatchedTree[]): MatchedTree[] {
+  const isUnlocated = ({ tree }: MatchedTree) => Number(positionOf(tree) === null)
+  return matchedTrees.toSorted((a, b) => isUnlocated(a) - isUnlocated(b))
+}
+
 /** X, Y and OSGR for a tree's rows. */
-export function positionCells({ position }: Tree): { X: Cell; Y: Cell; OSGR: Cell } {
-  if (typeof position !== 'object') {
-    const reason = position ?? null
+export function positionCells(tree: Tree): { X: Cell; Y: Cell; OSGR: Cell } {
+  const position = positionOf(tree)
+  if (!position) {
+    const reason = typeof tree.position === 'string' ? tree.position : null
     return { X: reason, Y: reason, OSGR: reason }
   }
   return { X: position.easting, Y: position.northing, OSGR: toGridReference(position) }

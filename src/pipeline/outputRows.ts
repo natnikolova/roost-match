@@ -44,7 +44,7 @@ function toOutputRow(tree: Tree, prf: Prf): OutputRow {
   return {
     'Project': tree.project,
     'Tree ID': null, // ticket 5
-    'Proposed Tree ID': null, // ticket 4
+    'Proposed Tree ID': tree.proposedTreeId ?? null,
     'OBJECTID': tree.objectId,
     'Tree Species': tree.species,
     'Tree Description': tree.description,
