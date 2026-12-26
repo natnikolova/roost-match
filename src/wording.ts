@@ -20,3 +20,7 @@ export function firstFew(items: string[], most = 5): string {
 export function rowsNumbered(rowNumbers: number[], most?: number): string {
   return `${rowNumbers.length === 1 ? 'row' : 'rows'} ${firstFew(rowNumbers.map(String), most)}`
 }
+
+export function capitalised(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}

@@ -16,7 +16,7 @@ import {
 export async function openTable(file: SourceFile, kind: FileKind): Promise<Table> {
   const filledIn = (await readCells(file))
     .map((cells, index): TableRow => ({ number: index + 1, cells }))
-    .filter(({ cells }) => cells.some((cell) => cell !== null))
+    .filter(({ cells }) => !cells.every(isEmpty))
   const headingRow = findHeadingRow(filledIn, kind)
   if (!headingRow)
     throw new UnusableFileError(

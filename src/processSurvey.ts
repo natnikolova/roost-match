@@ -11,7 +11,7 @@ import { inRowOrder } from './pipeline/rowOrder.ts'
 import { settleTreeIds } from './pipeline/treeIds.ts'
 import { summariseTrees, type TreeSummary } from './pipeline/treeSummaries.ts'
 import { addPrfsToTreesWithout } from './pipeline/treesWithoutPrfs.ts'
-import { coordinatePairsIn, headingsOf } from './reading/coordinateColumns.ts'
+import { coordinatePairsIn, headingsOf, type CoordinatePair } from './reading/coordinateColumns.ts'
 import {
   prfColumnsToPick,
   treeColumnsToPick,
@@ -28,8 +28,8 @@ import {
   type Tree,
 } from './reading/fields.ts'
 import { openTable } from './reading/openTable.ts'
-import { columnName, UnusableFileError, type SourceFile, type Table } from './reading/readTable.ts'
-import { listOf } from './wording.ts'
+import { columnName, isMissing, UnusableFileError, type SourceFile, type Table } from './reading/readTable.ts'
+import { capitalised, listOf, rowsNumbered } from './wording.ts'
 
 export interface SurveyFiles {
   trees: SourceFile
@@ -127,7 +127,9 @@ export async function processSurvey(files: SurveyFiles, choices: ColumnChoices =
       `The ${columnName(treeTable, easting)} column is chosen for both easting and northing. Choose a different column for one of them.`,
     ])
 
-  const trees = toRecords(treeTable, TREE_FIELDS, treeColumns)
+  const treeRows = toRecords(treeTable, TREE_FIELDS, treeColumns)
+  const trees = treeRows.filter((row) => isTree(row, coordinatePairs))
+  const notTrees = treeRows.filter((row) => !isTree(row, coordinatePairs))
   const prfs = toRecords(prfTable, PRF_FIELDS, prfColumns)
 
   const repeatedTrees = findRepeatedTrees(trees)
@@ -144,7 +146,11 @@ export async function processSurvey(files: SurveyFiles, choices: ColumnChoices =
     ])
 
   const { matchedTrees, unmatchedPrfs } = matchPrfs(trees, prfs)
-  const notices = [...treeTable.notices, ...prfTable.notices]
+  const notices = [
+    ...treeTable.notices,
+    ...prfTable.notices,
+    ...describeRowsLeftOut(files.trees, notTrees),
+  ]
 
   const treesWithoutPrfs = matchedTrees.filter(({ prfs }) => prfs.length === 0).map(({ tree }) => tree)
   if (trees.length > 0 && treesWithoutPrfs.length === trees.length)
@@ -200,6 +206,24 @@ async function tryToRead(file: SourceFile, kind: FileKind): Promise<Table | Unus
     throw error
   }
 }
+
+/** Totals and notes below the trees have neither a GlobalID nor anything typed for a position. */
+function isTree(row: Tree, coordinatePairs: CoordinatePair[]): boolean {
+  const cells = [row.globalId, ...coordinatePairs.flatMap(({ across, up }) => [row[across], row[up]])]
+  return !cells.every(isMissing)
+}
+
+function describeRowsLeftOut(file: SourceFile, rows: Tree[]): string[] {
+  if (rows.length === 0) return []
+  const which = capitalised(rowsNumbered(rows.map(({ rowNumber }) => rowNumber), MOST_ROWS))
+  const say = rows.length === 1 ? ['has', 'it is', 'a tree'] : ['have', 'they are', 'trees']
+  return [
+    `${which} of ${file.name} ${say[0]} no GlobalID and no coordinates, so ${say[1]} left out and not counted as ${say[2]}.`,
+  ]
+}
+
+/** How many row numbers a notice lists. */
+const MOST_ROWS = 20
 
 function headingsFound(table: Table): string {
   return `Headings found: ${table.headings.filter((heading) => heading.trim() !== '').join(', ')}.`
