@@ -1,0 +1,77 @@
+# Spec: Roost Match
+
+Status: agreed 2026-12-26. Terms are defined in [GLOSSARY.md](../GLOSSARY.md).
+
+## Flow
+
+1. **Select tree data** and **Select PRF data** (.xlsx or .csv).
+2. Columns are recognised, and any that aren't can be picked by hand.
+3. Review: totals, flags, preview table and tree plot.
+4. **Select output folder**, choose Excel or CSV, then save. If the browser blocks folder access, the file is downloaded instead.
+
+Target browsers: Chrome and Edge on a computer.
+
+## Reading the files
+
+- Headings match regardless of case, spaces, punctuation and the trailing ` *` GIS adds.
+- Easting: `Easting`, `East`, `E`. Northing: `Northing`, `North`, `N`.
+- X: `X`, `X coord`, `X cord`, `Xcoordinates`, `X coordinate`, `POINT_X` and similar. Y likewise.
+- Easting/Northing is used when the file has both columns, otherwise X/Y. The app says which pair it used.
+- A tree with a blank Easting or Northing uses its X/Y instead. The row is not flagged.
+- If no pair is recognised, the app stops, lists the headings it found, and offers the column picker.
+- If the values look like latitude/longitude, the app stops and says British National Grid is needed.
+
+## Matching
+
+- Tree `GlobalID` = PRF `GlobalIDLinkSite` (also `GlobalIDLinks`), ignoring case and braces.
+- The tree file has its own `GlobalIDLinkSite`. It links to something else and is never used.
+- PRFs that match no tree are left out, with the count shown on screen.
+- Two trees with the same GlobalID stop the export.
+
+## Rows
+
+One row per PRF, tree details repeated. Ordered by Tree ID, or by OBJECTID when Tree IDs are TBC, then by Feature Reference. Trees with no usable position go last.
+
+**Tree ID.** Used only if every tree has a unique number from 1 up, with an optional prefix (`1`, `T1`, `T01`). Gaps are allowed and reported on screen. Any blank, 0, repeat or `?` turns the whole column to `TBC`.
+
+**Proposed Tree ID.** Northing descending, then easting ascending, then OBJECTID. Two-digit padding: T01 … T99, T100.
+
+**Feature Reference.** If a tree has repeated letters, its PRFs are re-lettered a, b, c… in order of current letter, then date recorded. Each changed row is flagged with its original letter.
+
+**Indicative Tree PRF.** FAR > PRF > PRF-M > PRF-I > NONE across the tree's features. If the rating typed on the tree differs, the row is flagged with it.
+
+**Trees with no linked PRF.** One row: Feature Reference `a`, Feature PRF from the tree's own rating, tree description copied to GLTA Notes, `See GLTA Notes` in the other feature columns, flagged.
+
+**No usable position.** Proposed Tree ID is `TBC`. X, Y and OSGR say `N/A - tree outside of GB` or `N/A - missing coordinates`. PRFs are kept and the row is flagged.
+
+- "Outside GB" means outside the National Grid area (0–700,000 E, 0–1,300,000 N). This is a rectangle, so points at sea inside it are not caught.
+- A tree more than 50 km from the middle of the project is flagged as a possible recording fault, but still numbered.
+
+**`<Null>`** is kept as exported.
+
+## Output
+
+One sheet, `All GLTA`, in a file named `All GLTA - <Project> - <date>`, saved as `.xlsx` (default) or `.csv`. Both hold the same rows and columns. Existing files are never overwritten; a number is added.
+
+Project, Tree ID, Proposed Tree ID, OBJECTID, Tree Species, Tree Description, DBH_cm, Tree_safety_comment, Indicative Tree PRF, Feature Reference, Feature Description, Feature Height, Feature Orientation, Feature PRF, GLTA Hibernation, GLTA Feature Location, GLTA Possible to Climb, GLTA Evidence, GLTA Limitations, GLTA Notes, X, Y, OSGR, Missing information
+
+- X and Y hold the coordinate pair that was used.
+- `Missing information` lists every flag for the row in plain words. Meaning is never carried by formatting: no highlighting, so Excel and CSV say exactly the same thing.
+- Also flagged: missing species, DBH, feature type, height, orientation or rating.
+- CSV is UTF-8 with a byte order mark, so Excel opens accents and symbols correctly.
+- Values are plain values, not formulas, so nothing breaks when files move.
+
+## Look
+
+"Dusk survey": deep blue-green sky, moon, tree silhouettes, and bats that fly out of a knot-hole when the file is ready. Tables sit on a light panel. Animation is off for people who have reduced motion turned on.
+
+## Build
+
+- TypeScript, React, Tailwind CSS and Vite, with an npm library for Excel files.
+- Reading, matching and numbering are plain functions, separate from the screens.
+- Public GitHub repo, published to GitHub Pages.
+- Test files are entirely made up: invented trees, sites, names and `@example.com` emails. `.gitignore` blocks spreadsheets. Real files are only used for a local check.
+
+## Testing
+
+One seam: give the app's processing function two made-up files and check the finished rows, flags and errors, plus the bytes of the saved file. Internal steps are not tested separately. Screens are checked in the browser.
