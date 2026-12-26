@@ -43,10 +43,12 @@ test("never joins on the tree file's own GlobalIDLinkSite", async () => {
       { OBJECTID: 7, GlobalIDLinkSite: 'tree-ash', GlobalID: 'tree-oak' },
       { OBJECTID: 8, GlobalIDLinkSite: 'tree-oak', GlobalID: 'tree-ash' },
     ],
-    [{ GlobalIDLinkSite: 'tree-ash', 'Feature Reference': 'a' }],
+    [{ GlobalIDLinkSite: 'tree-ash', 'Feature Reference': 'a', 'Feature Description': 'Wound' }],
   )
 
-  expect(finished(result).rows).toMatchObject([{ OBJECTID: 8, 'Feature Reference': 'a' }])
+  const { rows, totals } = finished(result)
+  expect(rows.find((row) => row['OBJECTID'] === 8)?.['Feature Description']).toBe('Wound')
+  expect(totals).toMatchObject({ unmatchedPrfs: 0, treesWithoutPrfs: 1 })
 })
 
 test('leaves out and counts PRFs that match no tree', async () => {
@@ -77,8 +79,8 @@ test('never joins a PRF without a link to a tree without a GlobalID', async () =
   )
 
   const { rows, totals } = finished(result)
-  expect(rows).toEqual([])
-  expect(totals.unmatchedPrfs).toBe(2)
+  expect(rows.map((row) => row['Feature Description'])).toEqual(['See GLTA Notes', 'See GLTA Notes'])
+  expect(totals).toMatchObject({ unmatchedPrfs: 2, treesWithoutPrfs: 2 })
 })
 
 test('stops when two trees have the same GlobalID, and says which rows to fix', async () => {
@@ -115,18 +117,4 @@ test('also joins on a PRF link column headed GlobalIDLinks', async () => {
   )
 
   expect(finished(result).rows).toMatchObject([{ OBJECTID: 7, 'Feature Reference': 'a' }])
-})
-
-test('counts trees that no PRF links to, which get no row yet', async () => {
-  const result = await processRows(
-    [
-      { OBJECTID: 7, GlobalID: 'tree-oak' },
-      { OBJECTID: 8, GlobalID: 'tree-ash' },
-    ],
-    [{ GlobalIDLinkSite: 'tree-oak', 'Feature Reference': 'a' }],
-  )
-
-  const { rows, totals } = finished(result)
-  expect(rows).toMatchObject([{ OBJECTID: 7 }])
-  expect(totals.treesWithoutPrfs).toBe(1)
 })

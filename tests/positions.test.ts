@@ -102,9 +102,9 @@ test.each([
   const result = await processTrees([{ [across]: 325183, [up]: 673539 }])
 
   expect(finished(result).rows).toMatchObject([{ X: 325183, Y: 673539, OSGR: 'NT2518373539' }])
-  expect(finished(result).notices).toEqual([
+  expect(finished(result).notices).toContain(
     `Tree positions come from the ${across} and ${up} columns.`,
-  ])
+  )
   expect(finished(result).columnsNotFound).not.toContain('Easting')
   expect(finished(result).columnsNotFound).not.toContain('X')
 })
@@ -113,16 +113,16 @@ test('uses Easting/Northing when the file has X/Y as well', async () => {
   const result = await processTrees([{ X: 273967, Y: 562254, Easting: 325183, Northing: 673539 }])
 
   expect(finished(result).rows).toMatchObject([{ X: 325183, Y: 673539, OSGR: 'NT2518373539' }])
-  expect(finished(result).notices).toEqual([
+  expect(finished(result).notices).toContain(
     'Tree positions come from the Easting and Northing columns.',
-  ])
+  )
 })
 
 test('uses X/Y when the file has an Easting column but no Northing', async () => {
   const result = await processTrees([{ Easting: 325183, X: 273967, Y: 562254 }])
 
   expect(finished(result).rows).toMatchObject([{ X: 273967, Y: 562254 }])
-  expect(finished(result).notices).toEqual(['Tree positions come from the X and Y columns.'])
+  expect(finished(result).notices).toContain('Tree positions come from the X and Y columns.')
 })
 
 test('uses X/Y for a tree with a blank Easting or Northing, without flagging it', async () => {
@@ -140,9 +140,9 @@ test('uses X/Y for a tree with a blank Easting or Northing, without flagging it'
     [273967, 562254, 'NX7396762254'],
   ])
   expect(flagGroups.map(({ type }) => type)).not.toContainEqual(expect.stringMatching(/coordinate|GB/))
-  expect(notices).toEqual([
+  expect(notices).toContain(
     'Tree positions come from the Easting and Northing columns. 2 trees without them use the X and Y columns instead.',
-  ])
+  )
 })
 
 test.each([
@@ -165,11 +165,11 @@ test('stops when the file has no pair of coordinate columns, and lists the headi
   ])
 })
 
-/** What a row says about its position, and its flags other than those for details these trees lack. */
+/** What a row says about its position, and any flags about it. */
 function placeOf(row: OutputRow) {
   const { X, Y, OSGR } = row
   const flags = String(row['Missing information']).split('; ')
-  return [X, Y, OSGR, flags.filter((flag) => !/^(Tree species|DBH|Feature .*) missing$/.test(flag))]
+  return [X, Y, OSGR, flags.filter((flag) => /coordinates|outside of GB/i.test(flag))]
 }
 
 const EDINBURGH = { Easting: 325183, Northing: 673539 }

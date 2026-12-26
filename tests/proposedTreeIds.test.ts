@@ -122,23 +122,23 @@ test('one faulty position does not drag the middle away from the other trees', a
   expect(farAway(survey)).toEqual(['3'])
 })
 
-test('gives each tree with its position, Proposed Tree ID and PRFs, for the tree plot', async () => {
+test('gives each tree with its position, Proposed Tree ID, rating and PRFs, for the tree plot', async () => {
   const result = await processRowsAsGiven(
     [
-      { OBJECTID: 1, GlobalID: 'tree-oak', Easting: '400,000.5', Northing: 300000 },
-      { OBJECTID: 2, GlobalID: 'tree-ash', Easting: 400000, Northing: 300100 },
+      { OBJECTID: 1, GlobalID: 'tree-oak', Easting: '400,000.5', Northing: 300000, 'Tree PRF': 'PRF-M' },
+      { OBJECTID: 2, GlobalID: 'tree-ash', Easting: 400000, Northing: 300100, 'Tree PRF': 'FAR' },
       { OBJECTID: 3, GlobalID: 'tree-elm', Easting: null, Northing: null },
     ],
     [
-      { GlobalIDLinkSite: 'tree-oak', 'Feature Reference': 'a' },
-      { GlobalIDLinkSite: 'tree-oak', 'Feature Reference': 'b' },
+      { GlobalIDLinkSite: 'tree-oak', 'Feature Reference': 'a', 'Feature PRF': 'PRF-I' },
+      { GlobalIDLinkSite: 'tree-oak', 'Feature Reference': 'b', 'Feature PRF': 'PRF-M' },
       { GlobalIDLinkSite: 'tree-elm', 'Feature Reference': 'a' },
     ],
   )
 
   expect(finished(result).trees).toEqual([
-    { objectId: 1, proposedTreeId: 'T02', position: { easting: 400000.5, northing: 300000 }, prfs: 2 },
-    { objectId: 2, proposedTreeId: 'T01', position: { easting: 400000, northing: 300100 }, prfs: 0 },
-    { objectId: 3, proposedTreeId: 'TBC', position: null, prfs: 1 },
+    { objectId: 1, proposedTreeId: 'T02', position: { easting: 400000.5, northing: 300000 }, rating: 'PRF-M', prfs: 2 },
+    { objectId: 2, proposedTreeId: 'T01', position: { easting: 400000, northing: 300100 }, rating: 'FAR', prfs: 0 },
+    { objectId: 3, proposedTreeId: 'TBC', position: null, rating: null, prfs: 1 },
   ])
 })

@@ -3,6 +3,7 @@ import type { Cell } from '../reading/readTable.ts'
 import { missingInformation } from './flags.ts'
 import type { MatchedTree } from './matchPrfs.ts'
 import { positionCells } from './positions.ts'
+import { indicativeTreePrf } from './ratings.ts'
 
 /** The columns of All GLTA, in order. */
 export const OUTPUT_COLUMNS = [
@@ -37,25 +38,28 @@ export type OutputRow = Record<OutputColumn, Cell>
 
 /** One row per PRF, with its tree's details repeated. */
 export function toOutputRows(matchedTrees: MatchedTree[]): OutputRow[] {
-  return matchedTrees.flatMap(({ tree, prfs }) => prfs.map((prf) => toOutputRow(tree, prf)))
+  return matchedTrees.flatMap(({ tree, prfs }) => {
+    const treeRating = indicativeTreePrf(prfs)
+    return prfs.map((prf) => toOutputRow(tree, prf, treeRating))
+  })
 }
 
-function toOutputRow(tree: Tree, prf: Prf): OutputRow {
+function toOutputRow(tree: Tree, prf: Prf, treeRating: Cell): OutputRow {
   return {
     'Project': tree.project,
-    'Tree ID': null, // ticket 5
+    'Tree ID': tree.treeId,
     'Proposed Tree ID': tree.proposedTreeId ?? null,
     'OBJECTID': tree.objectId,
     'Tree Species': tree.species,
     'Tree Description': tree.description,
     'DBH_cm': tree.dbh,
     'Tree_safety_comment': tree.safetyComment,
-    'Indicative Tree PRF': null, // ticket 6
+    'Indicative Tree PRF': treeRating,
     'Feature Reference': prf.featureReference,
     'Feature Description': prf.description,
     'Feature Height': prf.height,
     'Feature Orientation': prf.orientation,
-    'Feature PRF': null, // ticket 6
+    'Feature PRF': prf.rating,
     'GLTA Hibernation': prf.hibernation,
     'GLTA Feature Location': prf.location,
     'GLTA Possible to Climb': prf.possibleToClimb,

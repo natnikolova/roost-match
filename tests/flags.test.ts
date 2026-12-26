@@ -66,7 +66,7 @@ test('does not flag blank safety comments, evidence, limitations or notes', asyn
     [{ ...TREE, Tree_safety_comment: null }],
     [
       { ...PRF, 'GLTA Evidence': null, 'GLTA Limitations': null, 'GLTA Notes': null },
-      { ...PRF, 'GLTA Evidence': '<Null>', 'GLTA Limitations': '<Null>', 'GLTA Notes': '<Null>' },
+      { ...PRF, 'Feature Reference': 'b', 'GLTA Evidence': '<Null>', 'GLTA Limitations': '<Null>', 'GLTA Notes': '<Null>' },
     ],
   )
 
@@ -83,7 +83,7 @@ test('groups flags by type, with how many rows and which trees each one affects'
     ],
     [
       { ...PRF, GlobalIDLinkSite: 'tree-oak', 'Feature Height': null },
-      { ...PRF, GlobalIDLinkSite: 'tree-oak', 'Feature Height': null },
+      { ...PRF, GlobalIDLinkSite: 'tree-oak', 'Feature Reference': 'b', 'Feature Height': null },
       { ...PRF, GlobalIDLinkSite: 'tree-ash' },
       { ...PRF, GlobalIDLinkSite: 'tree-elm', 'Feature Height': null },
     ],

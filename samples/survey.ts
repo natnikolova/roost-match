@@ -23,6 +23,9 @@ function madeUpPosition(number: number): MadeUpRow {
   return position
 }
 
+/** The rating typed on each tree. Tree 3's isn't the one its PRFs give. */
+const ownRatings = ['PRF-M', 'FAR', 'PRF-M', 'PRF-M', '<Null>', '<Null>', 'PRF-I', 'PRF', 'PRF-I']
+
 export const MADE_UP_TREES: MadeUpRow[] = species.map((name, index) => {
   const number = index + 1
   return {
@@ -36,6 +39,7 @@ export const MADE_UP_TREES: MadeUpRow[] = species.map((name, index) => {
     'Tree Description': number === 9 ? 'Knot-hole on the stem, not recorded separately' : `Invented ${name.toLowerCase()}, no. ${number}`,
     DBH_cm: number === 4 ? null : 30 + number * 7,
     Tree_safety_comment: number === 3 ? 'Dead limb over the path' : '<Null>',
+    PRARoostPotential: ownRatings[index] ?? null,
     ...madeUpPosition(number),
     Creator: SURVEYOR,
   }
@@ -47,16 +51,18 @@ const features = ['Knot-hole', 'Wound', 'Tear-out', 'Lifting bark', 'Hazard beam
 const orientations = ['N', 'SE', 'S', 'W']
 const ratings = ['PRF-I', 'PRF-M', 'PRF-I', 'FAR', 'PRF']
 
+/** Tree 5 has a repeated letter and a blank one. */
+const letters = ['a', 'b', 'c', 'a', 'a', 'b', 'a', 'a', 'a', 'b', null, 'a', 'a', 'b', 'a', 'b', 'a', 'a']
+
 export const MADE_UP_PRFS: MadeUpRow[] = prfTrees.map((tree, index) => {
-  const letter = 'abcdefgh'[prfTrees.slice(0, index).filter((earlier) => earlier === tree).length]
   return {
     'OBJECTID *': 500 + index,
     GlobalIDLinkSite: treeId(tree),
-    'Feature Reference *': letter ?? null,
+    'Feature Reference *': letters[index] ?? null,
     'Feature Description': features[index % features.length] ?? null,
     'Feature Height': index === 6 ? '<Null>' : 2 + (index % 7),
     'Feature Orientation': orientations[index % orientations.length] ?? null,
-    'Feature PRF': ratings[index % ratings.length] ?? null,
+    'Feature PRF': index === 13 ? 'Moderate' : (ratings[index % ratings.length] ?? null),
     'GLTA Hibernation': index % 3 === 0 ? 'Yes' : 'No',
     'GLTA Feature Location': index % 2 === 0 ? 'Stem' : 'Limb',
     'GLTA Possible to Climb': index % 4 === 0 ? 'No' : 'Yes',

@@ -1,11 +1,16 @@
 import { flagDistantTrees } from './pipeline/distantTrees.ts'
+import { letterPrfs } from './pipeline/featureReferences.ts'
 import { groupFlags, type FlagGroup } from './pipeline/flags.ts'
 import { findRepeatedTrees, matchPrfs } from './pipeline/matchPrfs.ts'
 import { flagMissingDetails } from './pipeline/missingDetails.ts'
 import { toOutputRows, type OutputRow } from './pipeline/outputRows.ts'
-import { findPairInDegrees, locateTrees, unlocatedLast } from './pipeline/positions.ts'
+import { findPairInDegrees, locateTrees } from './pipeline/positions.ts'
 import { proposeTreeIds } from './pipeline/proposedTreeIds.ts'
+import { flagRatings } from './pipeline/ratings.ts'
+import { inRowOrder } from './pipeline/rowOrder.ts'
+import { settleTreeIds } from './pipeline/treeIds.ts'
 import { summariseTrees, type TreeSummary } from './pipeline/treeSummaries.ts'
+import { addPrfsToTreesWithout } from './pipeline/treesWithoutPrfs.ts'
 import { coordinatePairsIn, headingsOf } from './reading/coordinateColumns.ts'
 import {
   headingsNotFound,
@@ -27,7 +32,7 @@ export interface SurveyTotals {
   prfs: number
   /** PRFs left out because they match no tree. */
   unmatchedPrfs: number
-  /** Trees that no PRF links to. */
+  /** Trees that no PRF links to. Each one still has a row, made from the tree's own details. */
   treesWithoutPrfs: number
 }
 
@@ -41,7 +46,7 @@ export interface FinishedSurvey {
   flagGroups: FlagGroup[]
   /** What to know about the files as a whole, in plain sentences. */
   notices: string[]
-  /** Columns that neither file has under any known heading. They are blank in the rows. */
+  /** Columns of All GLTA that neither file has under any known heading. */
   columnsNotFound: string[]
 }
 
@@ -92,6 +97,19 @@ export async function processSurvey(files: SurveyFiles): Promise<SurveyResult> {
   const { matchedTrees, unmatchedPrfs } = matchPrfs(trees, prfs)
   const notices: string[] = []
 
+  const treesWithoutPrfs = matchedTrees.filter(({ prfs }) => prfs.length === 0).map(({ tree }) => tree)
+  if (trees.length > 0 && treesWithoutPrfs.length === trees.length)
+    notices.push(
+      'No PRF matches any tree, so every row uses the tree’s own details. Check that both files are from the same project and in the right boxes.',
+    )
+
+  letterPrfs(matchedTrees)
+  // Before trees without PRFs get one, because its rating is the tree's own: nothing to compare.
+  flagRatings(matchedTrees)
+  addPrfsToTreesWithout(matchedTrees)
+
+  notices.push(...settleTreeIds(trees, treeColumns.treeId !== undefined))
+
   notices.push(...locateTrees(trees, coordinatePairs))
   flagDistantTrees(trees)
   proposeTreeIds(trees)
@@ -99,22 +117,26 @@ export async function processSurvey(files: SurveyFiles): Promise<SurveyResult> {
   // Last, so that it checks the details as they will appear in the rows.
   flagMissingDetails(matchedTrees)
 
-  const orderedTrees = unlocatedLast(matchedTrees)
+  // After everything that can change a Tree ID, a position or a Feature Reference, or add a row.
+  const orderedTrees = inRowOrder(matchedTrees)
+
+  // Without a Tree ID column, Tree IDs are TBC rather than blank, and a notice says so.
+  const { treeId: _, ...fieldsLeftBlank } = TREE_FIELDS
 
   return {
     ok: true,
     rows: toOutputRows(orderedTrees),
-    trees: summariseTrees(orderedTrees),
+    trees: summariseTrees(orderedTrees, treesWithoutPrfs),
     totals: {
       trees: trees.length,
       prfs: prfs.length,
       unmatchedPrfs: unmatchedPrfs.length,
-      treesWithoutPrfs: matchedTrees.filter(({ prfs }) => prfs.length === 0).length,
+      treesWithoutPrfs: treesWithoutPrfs.length,
     },
     flagGroups: groupFlags(orderedTrees),
     notices,
     columnsNotFound: [
-      ...headingsNotFound(TREE_FIELDS, treeColumns),
+      ...headingsNotFound(fieldsLeftBlank, treeColumns),
       ...headingsNotFound(PRF_FIELDS, prfColumns),
     ],
   }

@@ -1,6 +1,6 @@
 import type { Tree } from '../reading/fields.ts'
-import { isMissing, type Cell } from '../reading/readTable.ts'
 import { positionOf } from './positions.ts'
+import { compareMissingLast } from './rowOrder.ts'
 
 /**
  * Labels the trees T01, T02… from north to south, with west to east deciding between equals. Trees
@@ -23,12 +23,4 @@ export function proposeTreeIds(trees: Tree[]): void {
   )
   for (const [index, { tree }] of located.entries())
     tree.proposedTreeId = `T${String(index + 1).padStart(2, '0')}`
-}
-
-/** Compares any digits as numbers: 9 before 10. */
-const { compare } = new Intl.Collator('en-GB', { numeric: true })
-
-function compareMissingLast(a: Cell, b: Cell): number {
-  if (isMissing(a) || isMissing(b)) return Number(isMissing(a)) - Number(isMissing(b))
-  return compare(String(a).trim(), String(b).trim())
 }

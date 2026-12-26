@@ -8,17 +8,21 @@ import type { Cell, Table } from './readTable.ts'
 export const TREE_FIELDS = {
   globalId: ['GlobalID'],
   project: ['Project', 'ProjectSite', 'Project Name'],
+  treeId: ['Tree ID', 'TreeNo', 'Tree Number', 'Tree Num', 'Tree Ref', 'Tree Reference'],
   objectId: ['OBJECTID'],
   species: ['Tree Species', 'Species'],
   description: ['Tree Description', 'Description'],
   dbh: ['DBH_cm', 'DBH'],
   safetyComment: ['Tree_safety_comment', 'TreeSafetyComments', 'Safety comment'],
+  /** The rating typed on the tree itself, which its PRFs may not agree with. */
+  ownRating: ['PRA Roost Potential', 'PRA Roost Suitability', 'Indicative Tree PRF', 'Tree PRF'],
   ...COORDINATE_FIELDS,
 } satisfies FieldHeadings
 
 /** What the app needs from the PRF file, and the headings each field goes by, best first. */
 export const PRF_FIELDS = {
   linkedTreeId: ['GlobalIDLinkSite', 'GlobalIDLinks'],
+  prfObjectId: ['OBJECTID'],
   featureReference: ['Feature Reference', 'Feature Ref', 'FeatRef'],
   description: ['Feature Description', 'FeatDescription', 'Description'],
   height: ['Feature Height', 'FeatHeight', 'Height'],
@@ -30,10 +34,16 @@ export const PRF_FIELDS = {
   evidence: ['GLTA Evidence', 'Evidence'],
   limitations: ['GLTA Limitations', 'Limitations'],
   notes: ['GLTA Notes', 'Notes'],
+  dateRecorded: ['Create Date', 'Creation Date', 'Created Date', 'Date Created', 'Date Recorded'],
 } satisfies FieldHeadings
 
 /** Fields that are only checked or worked with. All GLTA has no column that they would leave blank. */
-const FIELDS_WITHOUT_A_COLUMN = Object.keys(COORDINATE_FIELDS)
+const FIELDS_WITHOUT_A_COLUMN = [
+  ...Object.keys(COORDINATE_FIELDS),
+  'ownRating',
+  'prfObjectId',
+  'dateRecorded',
+]
 
 type FieldHeadings = Record<string, string[]>
 type FieldRecord<Fields extends FieldHeadings> = Record<keyof Fields, Cell> &

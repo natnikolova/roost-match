@@ -6,7 +6,7 @@ export function Totals({ totals, rowCount }: { totals: SurveyTotals; rowCount: n
     ['PRFs', totals.prfs],
     ['Rows in All GLTA', rowCount],
     ['PRFs left out (no matching tree)', totals.unmatchedPrfs],
-    ['Trees left out (no linked PRF)', totals.treesWithoutPrfs],
+    ['Trees with no linked PRF', totals.treesWithoutPrfs],
   ] as const
   return (
     <dl className="flex flex-wrap gap-x-8 gap-y-3">

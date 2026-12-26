@@ -33,7 +33,7 @@ Target browsers: Chrome and Edge on a computer.
 
 One row per PRF, tree details repeated. Ordered by Tree ID, or by OBJECTID when Tree IDs are TBC, then by Feature Reference. Trees with no usable position go last.
 
-**Tree ID.** Used only if every tree has a unique number from 1 up, with an optional prefix (`1`, `T1`, `T01`). Gaps are allowed and reported on screen. Any blank, 0, repeat or `?` turns the whole column to `TBC`.
+**Tree ID.** Used only if every tree has a unique number from 1 up, with an optional prefix (`1`, `T1`, `T01`) that is the same on every tree. Capitals and spaces in the prefix don't matter. Gaps are allowed and reported on screen. Any blank, 0, repeat or `?` turns the whole column to `TBC`.
 
 **Proposed Tree ID.** Northing descending, then easting ascending, then OBJECTID. Two-digit padding: T01 … T99, T100.
 
