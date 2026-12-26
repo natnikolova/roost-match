@@ -24,11 +24,7 @@ jobs:
       - run: npm ci
       - run: npm test
       # Type checks first, so a type error stops the deployment too.
-      # The key ends up in the page, so it is limited to this site and to background maps. Without
-      # it the app is the same but has no satellite view.
       - run: npm run build
-        env:
-          VITE_ESRI_KEY: ${{ secrets.ESRI_API_KEY }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

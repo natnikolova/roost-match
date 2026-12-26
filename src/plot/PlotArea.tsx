@@ -13,7 +13,6 @@ import { BackgroundMap } from './BackgroundMap.tsx'
 import { LEGEND_RATINGS, PLOT_COLOURS } from './look.ts'
 import { LABEL_SIZE, placeLabels } from './labels.ts'
 import { mapPlaneFor } from './mapPlane.ts'
-import { HAS_SATELLITE, type MapStyle } from './mapStyles.ts'
 import { RatingMark } from './RatingMark.tsx'
 import { ScaleBar } from './ScaleBar.tsx'
 import { describeTree, TreeCard } from './TreeCard.tsx'
@@ -42,16 +41,6 @@ export function PlotArea({ trees }: { trees: PlacedTree[] }) {
 
   const [mapWanted, setMapWanted] = useMapChoice()
   const [mapState, setMapState] = useState<'loading' | 'ready' | 'failed'>('loading')
-  const [mapStyle, setMapStyle] = useState<MapStyle>('map')
-  // Back to the map for other trees, so that Esri is only asked about places it was chosen for.
-  const [treesBefore, setTreesBefore] = useState(trees)
-  if (trees !== treesBefore) {
-    setTreesBefore(trees)
-    if (mapStyle === 'satellite') {
-      setMapStyle('map')
-      setMapState('loading')
-    }
-  }
   const mapShown = mapWanted && mapState === 'ready'
   const plane = useMemo(() => mapPlaneFor(trees.map(({ position }) => position)), [trees])
   /** Where each tree goes on the map. */
@@ -252,8 +241,6 @@ export function PlotArea({ trees }: { trees: PlacedTree[] }) {
         {mapWanted && mapState !== 'failed' && size.width > 0 && (
           <div className="absolute inset-px -z-10 overflow-hidden rounded-sm">
             <BackgroundMap
-              key={mapStyle}
-              mapStyle={mapStyle}
               plane={plane}
               view={view}
               onReady={() => setMapState('ready')}
@@ -306,7 +293,7 @@ export function PlotArea({ trees }: { trees: PlacedTree[] }) {
             dominantBaseline="central"
             fill={PLOT_COLOURS.label}
             stroke={PLOT_COLOURS.panel}
-            strokeWidth={mapShown && mapStyle === 'satellite' ? 5 : 3}
+            strokeWidth={3}
             strokeLinejoin="round"
             paintOrder="stroke"
           >
@@ -329,17 +316,7 @@ export function PlotArea({ trees }: { trees: PlacedTree[] }) {
             </g>
           )}
         </svg>
-        {mapWanted && HAS_SATELLITE && (
-          <StyleSwitch
-            chosen={mapStyle}
-            onChoose={(style) => {
-              if (style === mapStyle) return
-              setMapState('loading')
-              setMapStyle(style)
-            }}
-          />
-        )}
-        {mapShown && <MapCredit mapStyle={mapStyle} />}
+        {mapShown && <MapCredit />}
         {shown && shownAt && isInView(shownAt, size) && (
           <TreeCard tree={shown} samePlace={samePlace.get(shown) ?? []} at={shownAt} size={size} />
         )}
@@ -354,11 +331,9 @@ export function PlotArea({ trees }: { trees: PlacedTree[] }) {
         <p className="text-sm text-ink-soft" role="status">
           {mapState === 'loading' && 'Loading the map…'}
           {mapState === 'failed' &&
-            (mapStyle === 'map'
-              ? 'The map could not be loaded, so the trees are on a plain background. Check your connection, then try again.'
-              : 'The satellite pictures could not be loaded, so the trees are on a plain background. Press Map to go back to the map, or try again.')}
+            'The map could not be loaded, so the trees are on a plain background. Check your connection, then try again.'}
           {mapState === 'ready' &&
-            `Trees can be about 5 m out on the map. ${ABOUT_STYLE[mapStyle]} can tell roughly which area you look at, but is never sent your files or trees. Hide map stops this, and is remembered.`}
+            'Trees can be about 5 m out on the map. The map comes from OpenFreeMap, which can tell roughly which area you look at, but is never sent your files or trees. Hide map stops this, and is remembered.'}
         </p>
       )}
       <p id="tree-plot-help" className="text-sm text-ink-soft">
@@ -375,49 +350,10 @@ export function PlotArea({ trees }: { trees: PlacedTree[] }) {
   )
 }
 
-const ABOUT_STYLE: Record<MapStyle, string> = {
-  map: 'The map comes from OpenFreeMap, which',
-  satellite:
-    'The pictures can be a few years old and a little out of place. They come from Esri, which',
-}
-
-function StyleSwitch({ chosen, onChoose }: { chosen: MapStyle; onChoose: (style: MapStyle) => void }) {
-  return (
-    <div
-      role="group"
-      aria-label="Kind of map"
-      className="absolute top-2 right-2 flex overflow-hidden rounded-sm border border-ink bg-white text-sm font-semibold text-ink shadow"
-    >
-      {(['map', 'satellite'] as const).map((style) => (
-        <button
-          key={style}
-          type="button"
-          aria-pressed={style === chosen}
-          className="cursor-pointer px-2.5 py-1 -outline-offset-3 aria-pressed:bg-moss aria-pressed:text-white pointer-coarse:px-3 pointer-coarse:py-2.5"
-          onClick={() => onChoose(style)}
-        >
-          {style === 'map' ? 'Map' : 'Satellite'}
-        </button>
-      ))}
-    </div>
-  )
-}
-
 /** The map's makers ask to be named on it. */
-function MapCredit({ mapStyle }: { mapStyle: MapStyle }) {
-  const look =
-    'absolute right-px bottom-px rounded-tl-sm bg-white/85 px-1.5 py-0.5 text-xs text-ink-soft [&_a]:underline [&_a]:underline-offset-2'
-  if (mapStyle === 'satellite') {
-    return (
-      <p className={look}>
-        <a href="https://www.esri.com" target="_blank" rel="noreferrer">Powered by Esri</a>. Esri, Vantor, Earthstar
-        Geographics, and the GIS User Community.{' '}
-        <a href="https://www.esri.com/en-us/legal/requirements/arcgis-location-platform-agreement" target="_blank" rel="noreferrer">Terms</a>
-      </p>
-    )
-  }
+function MapCredit() {
   return (
-    <p className={look}>
+    <p className="absolute right-px bottom-px rounded-tl-sm bg-white/85 px-1.5 py-0.5 text-xs text-ink-soft [&_a]:underline [&_a]:underline-offset-2">
       <a href="https://openfreemap.org" target="_blank" rel="noreferrer">OpenFreeMap</a>{' '}
       <a href="https://www.openmaptiles.org/" target="_blank" rel="noreferrer">© OpenMapTiles</a> Data from{' '}
       <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>
