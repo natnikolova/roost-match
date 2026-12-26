@@ -25,6 +25,9 @@ function flags(result: SurveyResult) {
   )
 }
 
+const ORDERED_BY_OBJECTID =
+  "Letters given in OBJECTID order, because a date is missing or can't be read"
+
 test('re-letters a tree with repeated letters by current letter, then date recorded', async () => {
   const result = await processRows(
     [TREE],
@@ -68,11 +71,28 @@ test("orders a repeated letter by OBJECTID alone when one of its dates can't be 
   )
 
   expect(letters(result)).toEqual({ First: 'a', Second: 'b', Third: 'c' })
+  expect(flags(result)).toEqual({
+    First: ORDERED_BY_OBJECTID,
+    Second: `${ORDERED_BY_OBJECTID}; Feature Reference changed from "a"`,
+    Third: `${ORDERED_BY_OBJECTID}; Feature Reference changed from "a"`,
+  })
 })
 
 test.each([
   ['day first', '09/03/2026 14:05', '10/02/2026 09:00'],
   ['month first with AM and PM', '3/14/2026 1:05:09 PM', '3/14/2026 11:30:00 AM'],
+  ['with the month as a word', '02-Mar-2026', '05-Feb-2026'],
+  ['with the month as a word, in full', '2 March 2026 09:00', '1st March 2026 10:00'],
+  ['with the month as a word, first', 'Mar 2, 2026', 'February 5, 2026'],
+  ['with the weekday', 'Mon, 02 Mar 2026 09:00:00 GMT', 'Thu 05 Feb 2026'],
+  ['with a year of two digits', '02/03/26', '05/02/26'],
+  ['with a month as a word and a year of two digits', '02-Mar-26', '05-Feb-26'],
+  ['with time zones', '2026-03-02T09:00:00+00:00', '2026-03-02T09:30:00+01:00'],
+  ['with a time zone and no colon', '2026-03-02 09:00 +0000', '2026-03-02 09:30 +0100'],
+  ['as Excel serial numbers', '46083.6', '46082.6'],
+  ['as Excel serial numbers with trailing zeros', '46083.50', '46082.50'],
+  ['year first with slashes', '2026/03/02', '2026/02/05'],
+  ['with AM and PM, so probably month first', '2/5/2026 9:00:00 AM', '1/6/2026 9:00:00 AM'],
   ['month first, as another date in the file shows', '4/3/2026 9:00:00 AM', '3/14/2026 9:00:00 AM'],
 ])('reads CSV dates written %s', async (_, later, earlier) => {
   const prfs: MadeUpRow[] = [
@@ -85,6 +105,18 @@ test.each([
   })
 
   expect(letters(result)).toEqual({ Earlier: 'a', Later: 'b' })
+})
+
+test('takes days first when nothing in the file says otherwise', async () => {
+  const result = await processRows(
+    [TREE],
+    [
+      { ...PRF, FeatRef: 'a', OBJECTID: 1, CreateDate: '2/5/2026 09:00', FeatDescription: 'May' },
+      { ...PRF, FeatRef: 'a', OBJECTID: 2, CreateDate: '1/6/2026 09:00', FeatDescription: 'June' },
+    ],
+  )
+
+  expect(letters(result)).toEqual({ May: 'a', June: 'b' })
 })
 
 test('leaves trees without repeated letters alone, whatever their letters are', async () => {
@@ -105,9 +137,9 @@ test('treats A and a as the same letter', async () => {
   const result = await processRows(
     [TREE],
     [
-      { ...PRF, FeatRef: 'B', OBJECTID: 1, FeatDescription: 'Wound' },
-      { ...PRF, FeatRef: 'a', OBJECTID: 2, FeatDescription: 'Knot-hole' },
-      { ...PRF, FeatRef: ' A ', OBJECTID: 3, FeatDescription: 'Tear-out' },
+      { ...PRF, CreateDate: '2026-03-02', FeatRef: 'B', OBJECTID: 1, FeatDescription: 'Wound' },
+      { ...PRF, CreateDate: '2026-03-02', FeatRef: 'a', OBJECTID: 2, FeatDescription: 'Knot-hole' },
+      { ...PRF, CreateDate: '2026-03-02', FeatRef: ' A ', OBJECTID: 3, FeatDescription: 'Tear-out' },
     ],
   )
 
@@ -123,10 +155,10 @@ test('gives a PRF without a letter the first one its tree has free, keeping the 
   const result = await processRows(
     [TREE],
     [
-      { ...PRF, FeatRef: null, OBJECTID: 2, FeatDescription: 'Tear-out' },
-      { ...PRF, FeatRef: '<Null>', OBJECTID: 1, FeatDescription: 'Hazard beam' },
-      { ...PRF, FeatRef: 'a', OBJECTID: 3, FeatDescription: 'Knot-hole' },
-      { ...PRF, FeatRef: 'C', OBJECTID: 4, FeatDescription: 'Wound' },
+      { ...PRF, CreateDate: '2026-03-02', FeatRef: null, OBJECTID: 2, FeatDescription: 'Tear-out' },
+      { ...PRF, CreateDate: '2026-03-02', FeatRef: '<Null>', OBJECTID: 1, FeatDescription: 'Hazard beam' },
+      { ...PRF, CreateDate: '2026-03-02', FeatRef: 'a', OBJECTID: 3, FeatDescription: 'Knot-hole' },
+      { ...PRF, CreateDate: '2026-03-02', FeatRef: 'C', OBJECTID: 4, FeatDescription: 'Wound' },
     ],
   )
 
@@ -176,4 +208,18 @@ test('orders letters past z after z when re-lettering', async () => {
   )
 
   expect(letters(result)).toEqual({ 'b 2': 'a', 'b 3': 'b', 'z 1': 'c', 'aa 0': 'd' })
+})
+
+test('says file order when there are no OBJECTIDs to go by either', async () => {
+  const result = await processRows(
+    [TREE],
+    [
+      { ...PRF, FeatRef: 'a', FeatDescription: 'Knot-hole' },
+      { ...PRF, FeatRef: 'a', FeatDescription: 'Wound' },
+    ],
+  )
+
+  expect(flags(result)['Knot-hole']).toBe(
+    "Letters given in file order, because a date is missing or can't be read",
+  )
 })

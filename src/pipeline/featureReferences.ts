@@ -57,11 +57,20 @@ function changeLetter(prf: Prf, letter: string): void {
   prf.featureReference = letter
 }
 
-/** By date, then OBJECTID. If any of the dates can't be read, OBJECTID alone decides. */
+/** By date, then OBJECTID. If any of the dates can't be read, OBJECTID alone decides, with a flag. */
 function inOrderRecorded(prfs: Prf[], readDate: DateReader): Prf[] {
   const byObjectId = prfs.toSorted((one, other) => compare(objectId(one), objectId(other)))
   const dated = byObjectId.map((prf) => ({ prf, date: readDate(prf.dateRecorded) }))
-  if (dated.some(({ date }) => date === null)) return byObjectId
+  if (prfs.length > 1 && dated.some(({ date }) => date === null)) {
+    const order = prfs.some((prf) => objectId(prf) < Infinity) ? 'OBJECTID' : 'file'
+    for (const prf of prfs)
+      raiseFlag(
+        prf,
+        'Letters not given in date order',
+        `Letters given in ${order} order, because a date is missing or can't be read`,
+      )
+    return byObjectId
+  }
   return dated.sort((one, other) => compare(one.date ?? 0, other.date ?? 0)).map(({ prf }) => prf)
 }
 
