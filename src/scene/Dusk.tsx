@@ -1,6 +1,9 @@
 import moon from '../art/moon.svg'
 import woods from '../art/woods.svg'
 import { FlyingBat } from './FlyingBat.tsx'
+import { Owl } from './Owl.tsx'
+import { PineMarten } from './PineMarten.tsx'
+import { useVisits, type Visit } from './useVisits.ts'
 
 /** Across and down, as a share of the sky, and how big. None are behind the title. */
 const STARS = [
@@ -8,11 +11,12 @@ const STARS = [
   [83, 12, 1], [91, 34, 1.3], [96, 9, 1],
 ] as const
 
-/** Where bats are left hunting once they have flown. */
+/** Where some of the colony are left hunting once they have all flown. */
 const FAR_BATS = ['far-bat-1', 'far-bat-2', 'far-bat-3']
 
 /** The sky, the moon and the wood. It stays put behind the page and says nothing. */
-export function Dusk({ batsOut }: { batsOut: boolean }) {
+export function Dusk({ colonyOut, owl }: { colonyOut: boolean; owl: Visit | null }) {
+  const marten = useVisits({ first: [12, 25], between: [45, 110], lasts: 15 })
   return (
     <div className="dusk" aria-hidden="true">
       <svg className="stars">
@@ -22,8 +26,10 @@ export function Dusk({ batsOut }: { batsOut: boolean }) {
       </svg>
       <div className="moonshine" />
       <img className="moon" src={moon} alt="" />
+      {owl && <Owl visit={owl} />}
       <img className="woods" src={woods} alt="" />
-      <div className="far-bats" data-out={batsOut}>
+      {marten && <PineMarten visit={marten} />}
+      <div className="far-bats" data-out={colonyOut}>
         {FAR_BATS.map((name) => (
           <FlyingBat key={name} className={name} />
         ))}

@@ -111,6 +111,7 @@ body {
 
 .far-bats {
   opacity: 0;
+  transition: opacity 0.8s;
 }
 .far-bats[data-out='true'] {
   opacity: 1;
@@ -138,6 +139,42 @@ body {
   rotate: -28deg;
 }
 
+/* Both animals cross the whole window, and turn to face the way they are going. */
+.owl,
+.marten {
+  position: absolute;
+  left: 0;
+  transform: translateX(-20rem);
+}
+:is(.owl, .marten)[data-from='right'] > svg { scale: -1 1; }
+
+.owl {
+  top: var(--height);
+  width: clamp(6rem, 11vh, 9rem);
+}
+.owl svg { display: block; overflow: visible; }
+.owl-body, .owl-tail { fill: #54432f; }
+.owl-wing { fill: #665239; }
+.owl-wing.far-wing { fill: #3d3123; }
+.owl-face { fill: #a08d6a; }
+.owl-eye { fill: #120d08; }
+.owl-beak { fill: #d9c48a; }
+.owl-flecks, .owl-feathers { fill: none; stroke: #3a2d1e; stroke-width: 2; stroke-linecap: round; }
+
+/* Down in the bracken, and only a little lighter than it. */
+.marten {
+  bottom: calc(max(100vw, 90rem) * 0.017);
+  width: 4.6rem;
+  fill: #4a3a2c;
+  opacity: 0.85;
+}
+.marten svg { display: block; overflow: visible; }
+.marten-leg { fill: #3f3124; }
+.marten-tail { fill: #3d2f23; }
+.marten-ear { fill: #6b553f; }
+.marten-bib { fill: #b39f6d; }
+.marten-eye { fill: #0b0806; }
+
 /* ---------- The old tree ---------- */
 
 .old-tree {
@@ -159,6 +196,17 @@ body {
 .roost[data-flown='true'] {
   opacity: 0;
   transition: opacity 0.25s;
+}
+
+/** Over the hole in the drawing, so that the bats can be clicked. */
+.knot-hole {
+  position: absolute;
+  top: calc(var(--hole-top) - var(--tree) * 0.08);
+  left: calc(50% - var(--tree) * 0.062);
+  width: calc(var(--tree) * 0.124);
+  height: calc(var(--tree) * 0.16);
+  border-radius: 50%;
+  cursor: pointer;
 }
 
 /* ---------- Bats ---------- */
@@ -187,12 +235,15 @@ body {
 :is(.open-eyes, .tragus) { opacity: 0; }
 /* Asleep, it is lower in the hole. */
 .roosting-bat { transform: translateY(12px); }
-.roosting-bat[data-awake='true'] { transform: none; }
-[data-awake='true'] :is(.open-ear, .open-eyes, .tragus) {
+.roosting-bat[data-pose='awake'] { transform: none; }
+.roosting-bat[data-pose='hiding'] { transform: translateY(var(--hidden-at)); }
+.roost > :first-child { --hidden-at: 47px; }
+.roost > :last-child { --hidden-at: 36px; }
+:is([data-pose='awake'], [data-pose='hiding']) :is(.open-ear, .open-eyes, .tragus) {
   transform: none;
   opacity: 1;
 }
-[data-awake='true'] :is(.resting-ear, .closed-eyes) {
+:is([data-pose='awake'], [data-pose='hiding']) :is(.resting-ear, .closed-eyes) {
   opacity: 0;
 }
 
@@ -241,7 +292,84 @@ body {
 /* All movement is in here, so that asking for less of it turns every bit off. */
 @media (prefers-reduced-motion: no-preference) {
   .roosting-bat {
-    transition: transform 0.6s ease-out;
+    transition: transform 0.9s cubic-bezier(0.3, 1.2, 0.5, 1);
+  }
+  .roost > :last-child .roosting-bat {
+    transition-delay: 0.25s;
+  }
+  /* Quick to hide, slow to come out again. */
+  .roosting-bat[data-pose='hiding'] {
+    transition: transform 0.3s ease-in;
+  }
+  [data-pose='hiding'] .open-eyes {
+    animation: look-around 2.6s 0.5s ease-in-out infinite;
+  }
+  .roost > :last-child [data-pose='hiding'] .open-eyes {
+    animation-delay: 0.9s;
+  }
+  @keyframes look-around {
+    0%, 12%, 100% { transform: none; }
+    22%, 42% { transform: translateX(-3.5px); }
+    56%, 82% { transform: translateX(3.5px); }
+  }
+  [data-pose='hiding'] .open-ear {
+    animation: listen 1.7s 0.6s ease-in-out infinite;
+  }
+  @keyframes listen {
+    0%, 60%, 100% { transform: none; }
+    70% { transform: rotate(5deg); }
+    80% { transform: rotate(-2deg); }
+  }
+
+  /* The bats get a moment's warning, and wait for a moment after it has gone. */
+  .owl {
+    animation: cross 6.4s 0.9s linear both;
+  }
+  .marten {
+    animation: cross 14s 0.2s linear both;
+  }
+  :is(.owl, .marten)[data-from='right'] {
+    animation-direction: reverse;
+  }
+  @keyframes cross {
+    from { transform: translateX(-12rem); }
+    to { transform: translateX(calc(100vw + 2rem)); }
+  }
+  .owl > svg {
+    animation: glide 1.6s ease-in-out infinite alternate;
+  }
+  @keyframes glide {
+    from { translate: 0 0.9rem; rotate: 2deg; }
+    to { translate: 0 -0.9rem; rotate: -3deg; }
+  }
+  .owl-wing path {
+    transform-origin: 0 -4px;
+    animation: owl-beat 1.6s ease-in-out infinite;
+  }
+  /* A few slow beats, then a glide. */
+  @keyframes owl-beat {
+    0%, 100% { transform: scaleY(1); }
+    25% { transform: scaleY(-0.55); }
+    50% { transform: scaleY(0.95); }
+    72% { transform: scaleY(0.45); }
+  }
+  .marten-body {
+    animation: trot 0.36s ease-in-out infinite alternate;
+  }
+  @keyframes trot {
+    from { transform: translateY(1px); }
+    to { transform: translateY(-1.4px); }
+  }
+  .marten-leg {
+    transform-origin: 0 0;
+    animation: step 0.36s ease-in-out infinite alternate;
+  }
+  .marten-leg.ahead {
+    animation-direction: alternate-reverse;
+  }
+  @keyframes step {
+    from { transform: rotate(24deg); }
+    to { transform: rotate(-24deg); }
   }
   .open-ear {
     transition:

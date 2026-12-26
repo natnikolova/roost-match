@@ -25,7 +25,25 @@ export function flightPath(hole: Point, screen: { width: number; height: number 
       : [at(0.84, 0.5), at(0.66, 0.24 + (bat % 2) * 0.3), at(0.46, 0.5), at(0.26, 0.22), { x: -140, y: screen.height * (0.1 + Math.random() * 0.4) }]),
   ]
   const size = 0.72 + Math.random() * 0.5
+  // It grows as it squeezes out, then shrinks into the distance.
+  return fly(way, (along) => size * (0.22 + 0.78 * Math.min(along / 0.16, 1)) * (1 - 0.35 * along))
+}
 
+/** One bat's way home: in from the left, a turn round the front of the tree, and into the hole. */
+export function homewardPath(hole: Point, screen: { width: number; height: number }, bat: number): Keyframe[] {
+  const vary = (spread: number) => (Math.random() - 0.5) * 2 * spread
+  const way: Point[] = [
+    { x: -140, y: screen.height * (0.12 + bat * 0.2) },
+    { x: hole.x * 0.34, y: screen.height * (0.42 - bat * 0.14) + vary(30) },
+    { x: hole.x * 0.72, y: screen.height * (0.2 + bat * 0.16) + vary(30) },
+    { x: hole.x - 60 + vary(12), y: hole.y + 70 },
+    { x: hole.x + (bat % 2 === 0 ? -8 : 8), y: hole.y + 12 },
+  ]
+  return fly(way, (along) => (0.6 + 0.25 * along) * (1 - 0.72 * Math.max((along - 0.84) / 0.16, 0)))
+}
+
+/** Keyframes for a bat that follows the way and always faces where it is going. */
+function fly(way: Point[], scaleAt: (along: number) => number): Keyframe[] {
   let turned = 0
   return Array.from({ length: FRAMES + 1 }, (_, frame) => {
     const along = frame / FRAMES
@@ -36,10 +54,8 @@ export function flightPath(hole: Point, screen: { width: number; height: number 
     const heading = (Math.atan2(next.y - before.y, next.x - before.x) * 180) / Math.PI + 90
     // The short way round, so that it never spins on the spot.
     turned += ((((heading - turned) % 360) + 540) % 360) - 180
-    const out = Math.min(along / 0.16, 1)
-    const scale = size * (0.22 + 0.78 * out) * (1 - 0.35 * along)
     return {
-      transform: `translate(${here.x.toFixed(1)}px, ${here.y.toFixed(1)}px) rotate(${turned.toFixed(1)}deg) scale(${scale.toFixed(3)})`,
+      transform: `translate(${here.x.toFixed(1)}px, ${here.y.toFixed(1)}px) rotate(${turned.toFixed(1)}deg) scale(${scaleAt(along).toFixed(3)})`,
       opacity: 1,
     }
   })

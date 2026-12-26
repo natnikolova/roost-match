@@ -4,6 +4,8 @@ import type { SourceFile } from '../reading/readTable.ts'
 import { Dusk } from '../scene/Dusk.tsx'
 import { Emergence } from '../scene/Emergence.tsx'
 import { OldTree } from '../scene/OldTree.tsx'
+import { useBats } from '../scene/useBats.ts'
+import { useVisits } from '../scene/useVisits.ts'
 import type { ColumnPicking } from './ColumnPicker.tsx'
 import { FilePicker } from './FilePicker.tsx'
 import { Matching } from './Matching.tsx'
@@ -24,10 +26,14 @@ export function App() {
   const result = useSurvey(trees, prfs, choices)
 
   const hole = useRef<SVGCircleElement>(null)
-  /** How many times the bats have flown, and whether they are still out. */
-  const [flight, setFlight] = useState(0)
-  const [batsOut, setBatsOut] = useState(false)
-  useEffect(() => setBatsOut(false), [result])
+  const { woken, flight, hunting, disturb, celebrate, stopHunting, settle } = useBats()
+  useEffect(stopHunting, [result, stopHunting])
+  const awake: [boolean, boolean] = [woken || trees !== null, woken || prfs !== null]
+  const disturbBats = () => {
+    if (!owl) disturb(awake[0] && awake[1])
+  }
+  // It only comes when there are bats at home to hide from it.
+  const owl = useVisits({ first: [25, 40], between: [50, 110], lasts: 8.4, welcome: flight === null })
 
   // The picker goes away while its choices are used, so the keyboard carries on from the result.
   const resultArea = useRef<HTMLDivElement>(null)
@@ -59,7 +65,7 @@ export function App() {
 
   return (
     <>
-      <Dusk batsOut={batsOut} />
+      <Dusk colonyOut={hunting} owl={owl} />
       <main className="page">
         <div className="sheets @container mx-auto w-full max-w-[112rem] space-y-5 px-5 pb-10 xl:px-8">
           {canSave && (
@@ -83,6 +89,7 @@ export function App() {
               <FilePicker
                 label="Select tree data"
                 file={trees}
+                onPress={disturbBats}
                 onSelect={(file) => {
                   setTrees(file)
                   forgetChoices('trees')
@@ -91,6 +98,7 @@ export function App() {
               <FilePicker
                 label="Select PRF data"
                 file={prfs}
+                onPress={disturbBats}
                 onSelect={(file) => {
                   setPrfs(file)
                   forgetChoices('prfs')
@@ -111,22 +119,25 @@ export function App() {
           )}
         </div>
         <div className="rail">
-          <OldTree awake={[trees !== null, prfs !== null]} flown={batsOut} hole={hole} />
+          <OldTree
+            awake={awake}
+            flown={flight !== null}
+            hiding={owl !== null}
+            hole={hole}
+            onDisturb={disturbBats}
+          />
           <div className="rail-gap" />
           {canSave && (
             <SaveControls
               rows={result.rows}
               output={output}
               onOutputChange={setOutput}
-              onSaved={() => {
-                setFlight((flights) => flights + 1)
-                setBatsOut(true)
-              }}
+              onSaved={celebrate}
             />
           )}
         </div>
       </main>
-      <Emergence flight={flight} hole={hole} />
+      <Emergence flight={flight} hole={hole} onHome={settle} />
     </>
   )
 }

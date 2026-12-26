@@ -1,10 +1,13 @@
+export type Pose = 'asleep' | 'awake' | 'hiding'
+
 /**
  * A brown long-eared bat looking out of the knot-hole. Its long, pointed ears nearly meet in the
- * middle. Asleep, it sweeps them back. Awake, it looks up and they stand tall.
+ * middle. Asleep, it sweeps them back. Awake, it looks up and they stand tall. Hiding, it sinks into
+ * the hole until only its ears and the tops of its eyes show, and keeps looking around.
  */
-export function RoostingBat({ awake }: { awake: boolean }) {
+export function RoostingBat({ pose }: { pose: Pose }) {
   return (
-    <g className="roosting-bat" data-awake={awake}>
+    <g className="roosting-bat" data-pose={pose}>
       <path className="fur-shade" d="M-27 60C-31 30-22 6 0 6S31 30 27 60Z" />
       {[1, -1].map((side) => (
         <g key={side} transform={`scale(${side} 1)`}>
