@@ -45,6 +45,34 @@ test('compares ratings regardless of case and stray spaces', async () => {
   expect(column(result, 'Indicative Tree PRF')).toEqual(['PRF-M', 'PRF-M'])
 })
 
+test.each([
+  ['PRF–M', 'PRF-M'],
+  ['PRF — M', 'PRF-M'],
+  ['PRF\u2011M', 'PRF-M'],
+  ['PRF M', 'PRF-M'],
+  ['PRFm', 'PRF-M'],
+  ['PRF–I', 'PRF-I'],
+  ['prf i', 'PRF-I'],
+])('ranks %s as %s, but shows it as typed', async (typed, expected) => {
+  const result = await processRows([TREE], prfsRated('NONE', typed))
+
+  expect(column(result, 'Indicative Tree PRF')).toEqual([expected, expected])
+  expect(column(result, 'Feature PRF')).toEqual(['NONE', typed])
+  expect(column(result, 'Missing information')).toEqual([null, null])
+})
+
+test('does not guess what a rating that ends in a dash was going to say', async () => {
+  const result = await processRows([TREE], prfsRated('PRF-'))
+
+  expect(column(result, 'Indicative Tree PRF')).toEqual([null])
+})
+
+test('does not say that a tree rated FAR may be too low, because nothing ranks higher', async () => {
+  const result = await processRows([TREE], prfsRated('FAR', null))
+
+  expect(column(result, 'Missing information')).toEqual([null, 'Feature PRF missing'])
+})
+
 test("flags every row of a tree whose own rating differs from its features', with that rating", async () => {
   const result = await processRows([{ ...TREE, PRARoostPotential: 'PRF-I' }], prfsRated('PRF-M', 'NONE'))
 
@@ -66,10 +94,12 @@ test('flags an unrecognised rating, which does not decide the rating of the tree
   const result = await processRows([TREE], prfsRated('Moderate', 'PRF-I', null))
 
   expect(column(result, 'Indicative Tree PRF')).toEqual(['PRF-I', 'PRF-I', 'PRF-I'])
+  const tooLow =
+    'Indicative Tree PRF may be too low, because a Feature PRF is missing or not recognised'
   expect(column(result, 'Missing information')).toEqual([
-    'Feature PRF not recognised: "Moderate"',
-    null,
-    'Feature PRF missing',
+    `${tooLow}; Feature PRF not recognised: "Moderate"`,
+    tooLow,
+    `${tooLow}; Feature PRF missing`,
   ])
 })
 

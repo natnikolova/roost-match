@@ -44,9 +44,11 @@ test('flags every missing detail of the tree and the PRF, listing them all on th
     ],
   )
 
+  const tooLow =
+    'Indicative Tree PRF may be too low, because a Feature PRF is missing or not recognised'
   expect(finished(result).rows.map((row) => row['Missing information'])).toEqual([
-    'Tree species missing; DBH missing',
-    'Tree species missing; DBH missing; Feature description missing; Feature height missing; Feature orientation missing; Feature PRF missing',
+    `${tooLow}; Tree species missing; DBH missing`,
+    `${tooLow}; Tree species missing; DBH missing; Feature description missing; Feature height missing; Feature orientation missing; Feature PRF missing`,
   ])
 })
 
