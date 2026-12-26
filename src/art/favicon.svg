@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#114046"/>
+  <circle cx="32" cy="32" r="25" fill="#f3e9c4"/>
+  <g transform="translate(32 34) rotate(-14) scale(.52 .6)" fill="#10292c">
+    <path id="wing" d="M3-9C11-7 18-10 26-19L27.5-22 29-19C41-20 54-14 62-2 55-3 50 2 47 11 40 6 34 9 30 18 23 13 13 12 4 16Z"/>
+    <use href="#wing" transform="scale(-1 1)"/>
+    <path d="M0-19C4-19 5.5-16 5.4-12.5 7-8 7 2 5 13 4 20 2 25 0 27-2 25-4 20-5 13-7 2-7-8-5.4-12.5-5.5-16-4-19 0-19Z"/>
+    <path id="ear" d="M.8-16C0-24 1-34 6.5-37 11-35 10-24 5-14Z"/>
+    <use href="#ear" transform="scale(-1 1)"/>
+  </g>
+</svg>

@@ -4,29 +4,55 @@ import { download } from '../output/download.ts'
 import { makeFile, type Format } from '../output/makeFile.ts'
 import { saveToFolder, type OutputFolder } from '../output/saveToFolder.ts'
 import type { OutputRow } from '../pipeline/outputRows.ts'
+import { StepHeading } from './Step.tsx'
 
 const FORMATS: [Format, string][] = [
   ['xlsx', 'Excel (.xlsx)'],
   ['csv', 'CSV (.csv)'],
 ]
 
-const PRIMARY = 'bg-teal-800 text-white hover:bg-teal-700'
-const SECONDARY = 'border border-teal-800 bg-white text-teal-900 hover:bg-teal-50'
+/** Where the file goes and what kind it is. */
+export interface OutputChoices {
+  folder: OutputFolder | null
+  format: Format
+}
 
-export function SaveControls({ rows }: { rows: OutputRow[] }) {
-  const [folder, setFolder] = useState<OutputFolder | null>(null)
-  const [format, setFormat] = useState<Format>('xlsx')
-  const [saved, setSaved] = useState<string | null>(null)
+interface Props {
+  rows: OutputRow[]
+  output: OutputChoices
+  onOutputChange: (output: OutputChoices) => void
+  /** Called each time a file has been saved or handed to the browser to download. */
+  onSaved: () => void
+}
+
+interface Saved {
+  title: string
+  fileName: string
+  where: string
+}
+
+export function SaveControls({ rows, output, onOutputChange, onSaved }: Props) {
+  const { folder, format } = output
+  const [saved, setSaved] = useState<Saved | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
-  /** Runs one action at a time. It gives what to say when it worked, or throws. */
-  async function run(action: () => Promise<string | null>, whenItFails: string) {
+  // What was said about the last survey's file isn't true of this one's.
+  const [rowsBefore, setRowsBefore] = useState(rows)
+  if (rows !== rowsBefore) {
+    setRowsBefore(rows)
+    setSaved(null)
+    setProblem(null)
+  }
+
+  /** Saves one file at a time. `action` gives what to say when it worked, or throws. */
+  async function run(action: () => Promise<Saved>, whenItFails: string) {
     setBusy(true)
     setSaved(null)
     setProblem(null)
     try {
       setSaved(await action())
+      onSaved()
     } catch (error) {
       console.error(error)
       setProblem(whenItFails)
@@ -39,7 +65,7 @@ export function SaveControls({ rows }: { rows: OutputRow[] }) {
     setSaved(null)
     setProblem(null)
     const chosen = await chooseFolder()
-    if (chosen) setFolder(chosen)
+    if (chosen) onOutputChange({ ...output, folder: chosen })
     else
       setProblem(
         'No new folder was selected. If your browser or company blocks saving to folders, use Download instead.',
@@ -48,64 +74,93 @@ export function SaveControls({ rows }: { rows: OutputRow[] }) {
 
   const save = (to: OutputFolder) =>
     run(
-      async () => `Saved to ${to.name}: ${await saveToFolder(to, await makeFile(rows, format, new Date()))}`,
+      async () => ({
+        title: 'Saved',
+        fileName: await saveToFolder(to, await makeFile(rows, format, new Date())),
+        where: `In the folder ${to.name}`,
+      }),
       `The file couldn't be saved to ${to.name}. The folder may have been moved, or your browser or company may block saving to it. Select another folder, or use Download instead.`,
     )
 
   const downloadFile = () =>
     run(async () => {
-      download(await makeFile(rows, format, new Date()))
-      return null
+      const file = await makeFile(rows, format, new Date())
+      download(file)
+      return { title: 'Downloaded', fileName: file.name, where: 'Look in your browser’s downloads' }
     }, "The file couldn't be made. Please try again.")
 
   return (
-    <section aria-label="Save All GLTA" className="space-y-4 rounded-lg border border-slate-300 bg-white p-4">
+    <section
+      id="save"
+      tabIndex={-1}
+      aria-labelledby="step-4"
+      className="paper relative min-h-0 overflow-y-auto px-4 pt-4 pb-5 outline-none"
+    >
+      <StepHeading number={4} title="Save" />
       {canChooseFolder() ? (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <Button look={folder ? SECONDARY : PRIMARY} disabled={busy} onClick={selectFolder}>
+        <div className="mt-3">
+          <Button look={folder ? '' : 'button-main'} disabled={busy} onClick={selectFolder}>
             Select output folder
           </Button>
-          <p className="text-sm break-all text-slate-700" aria-live="polite">
-            {folder ? `Output folder: ${folder.name}` : 'No folder selected'}
+          <p className="mt-2 text-sm text-ink-soft" aria-live="polite">
+            {folder ? (
+              <>
+                Output folder: <strong className="font-semibold break-all text-ink">{folder.name}</strong>
+              </>
+            ) : (
+              'No folder selected'
+            )}
           </p>
         </div>
       ) : (
-        <p className="text-sm text-slate-700">
+        <p className="mt-3 text-sm text-ink-soft">
           This browser can't save straight to a folder, so download the file instead. Chrome and Edge
           on a computer can do both.
         </p>
       )}
-      <fieldset className="flex flex-wrap gap-x-6 gap-y-2">
-        <legend className="mb-1 text-sm text-slate-700">Format</legend>
+      <fieldset className="mt-3 flex flex-wrap gap-x-5 gap-y-1 border-t border-rule pt-3">
+        <legend className="sr-only">Format</legend>
         {FORMATS.map(([value, label]) => (
           <label key={value} className="flex items-center gap-2">
             <input
               type="radio"
               name="format"
-              className="accent-teal-800"
+              className="size-4 accent-moss"
               checked={format === value}
               disabled={busy}
-              onChange={() => setFormat(value)}
+              onChange={() => onOutputChange({ ...output, format: value })}
             />
             {label}
           </label>
         ))}
       </fieldset>
-      <div className="flex flex-wrap gap-3">
+      <div className="mt-3 flex flex-wrap gap-2">
         {folder && (
-          <Button look={PRIMARY} disabled={busy} onClick={() => save(folder)}>
+          <Button look="button-main" disabled={busy} onClick={() => save(folder)}>
             Save to folder
           </Button>
         )}
-        <Button look={SECONDARY} disabled={busy} onClick={downloadFile}>
+        <Button look={canChooseFolder() ? '' : 'button-main'} disabled={busy} onClick={downloadFile}>
           Download
         </Button>
       </div>
-      <p role="status" className="text-sm break-words text-teal-900 empty:hidden">
-        {saved}
-      </p>
+      <div role="status">
+        {saved && (
+          <div className="saved-note mt-4 flex gap-3 rounded-sm bg-leaf p-3">
+            <svg viewBox="0 0 24 24" className="size-7 shrink-0" aria-hidden="true">
+              <path d="M12 0C19 1 24 6 24 12.5S18 24 11.5 24 0 18.5 0 12 5-1 12 0Z" fill="var(--color-moss)" />
+              <path d="M6 12.5 10.5 17 18.5 7.5" fill="none" stroke="#fff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <div className="min-w-0 text-sm">
+              <p className="font-display text-2xl leading-none font-bold">{saved.title}</p>
+              <p className="mt-1 font-semibold break-words">{saved.fileName}</p>
+              <p className="break-words">{saved.where}</p>
+            </div>
+          </div>
+        )}
+      </div>
       {problem && (
-        <p role="alert" className="text-sm break-words text-red-800">
+        <p role="alert" className="mt-4 rounded-sm bg-berry-paper p-3 text-sm break-words text-berry">
           {problem}
         </p>
       )}
@@ -122,12 +177,7 @@ interface ButtonProps {
 
 function Button({ look, disabled, onClick, children }: ButtonProps) {
   return (
-    <button
-      type="button"
-      className={`rounded-md px-4 py-2 font-medium disabled:opacity-60 ${look}`}
-      disabled={disabled}
-      onClick={() => void onClick()}
-    >
+    <button type="button" className={`button ${look}`} disabled={disabled} onClick={() => void onClick()}>
       {children}
     </button>
   )

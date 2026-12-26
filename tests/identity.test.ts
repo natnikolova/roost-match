@@ -83,8 +83,8 @@ test('keeps both rows when a PRF is in the file twice, and flags them as possibl
     null,
     null,
   ])
-  expect(finished(result).flagGroups).toEqual([
-    { type: 'Possible duplicate PRF', rows: 2, trees: ['7'] },
+  expect(finished(result).flagGroups).toMatchObject([
+    { type: 'Possible duplicate PRF', rows: 2, trees: [{ objectId: '7' }] },
   ])
 })
 

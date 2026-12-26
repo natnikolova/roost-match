@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { memo, useMemo } from 'react'
 import type { Position } from '../pipeline/gridReference.ts'
 import type { TreeSummary } from '../pipeline/treeSummaries.ts'
 import { PlotArea } from './PlotArea.tsx'
@@ -12,7 +12,7 @@ export interface PlacedTree extends TreeSummary {
 const byNumber = new Intl.Collator('en-GB', { numeric: true })
 
 /** Where the project's trees are, to check odd positions and the numbering at a glance. */
-export function TreePlot({ trees }: { trees: TreeSummary[] }) {
+export const TreePlot = memo(function TreePlot({ trees }: { trees: TreeSummary[] }) {
   const placed = useMemo(
     () => trees.filter(hasPosition).sort((a, b) => byNumber.compare(a.proposedTreeId, b.proposedTreeId)),
     [trees],
@@ -21,23 +21,23 @@ export function TreePlot({ trees }: { trees: TreeSummary[] }) {
   const farAway = placed.filter((tree) => tree.farAway)
 
   return (
-    <section aria-labelledby="tree-plot" className="space-y-3 rounded-lg border border-slate-300 bg-white p-4">
-      <div className="space-y-1">
-        <h2 id="tree-plot" className="font-semibold">
+    <section aria-labelledby="tree-plot" className="min-w-0 space-y-3">
+      <div className="space-y-2">
+        <h3 id="tree-plot" className="font-display text-2xl leading-none font-bold">
           Tree plot
-        </h2>
-        <p className="text-sm text-slate-700">
+        </h3>
+        <p className="text-ink-soft">
           {count(placed.length)} drawn by position and labelled with {placed.length === 1 ? 'its' : 'their'}{' '}
           Proposed Tree {placed.length === 1 ? 'ID' : 'IDs'}.{' '}
           {notDrawn > 0 && (
-            <strong className="font-medium text-slate-900">
+            <strong className="font-semibold text-ink">
               {count(notDrawn)} {notDrawn === 1 ? 'is' : 'are'} not drawn, because {notDrawn === 1 ? 'it has' : 'they have'} no usable position.
             </strong>
           )}
         </p>
         {farAway.length > 0 && farAway.length < placed.length && (
-          <p className="text-sm text-slate-700">
-            <strong className="font-medium text-slate-900">
+          <p className="text-ink-soft">
+            <strong className="font-semibold text-ink">
               {count(farAway.length)} {farAway.length === 1 ? 'is' : 'are'} more than 50 km from the middle of the
               project
             </strong>{' '}
@@ -53,7 +53,7 @@ export function TreePlot({ trees }: { trees: TreeSummary[] }) {
       )}
     </section>
   )
-}
+})
 
 function hasPosition(tree: TreeSummary): tree is PlacedTree {
   return tree.position !== null

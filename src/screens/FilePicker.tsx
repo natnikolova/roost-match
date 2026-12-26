@@ -22,10 +22,10 @@ export function FilePicker({ label, file, onSelect }: Props) {
   }
 
   return (
-    <div className="rounded-lg border border-slate-300 bg-white p-4">
+    <div className="label">
       <button
         type="button"
-        className="rounded-md bg-teal-800 px-4 py-2 font-medium text-white hover:bg-teal-700"
+        className={`button ${file ? '' : 'button-main'}`}
         onClick={() => input.current?.click()}
       >
         {label}
@@ -43,11 +43,17 @@ export function FilePicker({ label, file, onSelect }: Props) {
           if (chosen) void select(chosen)
         }}
       />
-      <p className="mt-2 text-sm break-all text-slate-700" aria-live="polite">
-        {file ? `Loaded: ${file.name}` : 'No file selected (.xlsx or .csv)'}
+      <p className="mt-2.5 text-ink-soft" aria-live="polite">
+        {file ? (
+          <>
+            Loaded: <strong className="font-semibold break-all text-ink">{file.name}</strong>
+          </>
+        ) : (
+          'No file selected (.xlsx or .csv)'
+        )}
       </p>
       {unreadable && (
-        <p className="mt-2 text-sm text-red-800" role="alert">
+        <p className="mt-2 font-medium text-berry" role="alert">
           {unreadable}
         </p>
       )}

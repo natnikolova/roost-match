@@ -1,37 +1,76 @@
-import type { FlagGroup } from '../pipeline/flags.ts'
+import type { FlagGroup, FlaggedTree } from '../pipeline/flags.ts'
 
-/** Longer lists of trees start closed, so that every type of flag can be seen at once. */
-const TREES_SHOWN_AT_FIRST = 20
-
+/** Every type of flag on one line each, which opens to show its trees. */
 export function FlagSummary({ groups }: { groups: FlagGroup[] }) {
   return (
-    <section className="rounded-lg border border-slate-300 bg-white p-4">
-      <h2 className="font-semibold">Missing information</h2>
+    <section aria-labelledby="flags">
+      <h3 id="flags" className="font-display text-2xl leading-none font-bold">
+        Missing information
+      </h3>
       {groups.length === 0 ? (
-        <p className="mt-1 text-slate-700">Nothing to check: no row has a flag.</p>
+        <p className="mt-2 text-ink-soft">Nothing to check: no row has a flag.</p>
       ) : (
         <>
-          <p className="mt-1 text-sm text-slate-700">
-            Each row's flags are also in the Missing information column of the file.
+          <p className="mt-2 text-ink-soft">
+            Open a flag to see its trees. Each row's flags are also in the Missing information
+            column of the file.
           </p>
-          <ul className="mt-3 space-y-3">
-            {groups.map(({ type, rows, trees }) => (
-              <li key={type}>
-                <details open={trees.length <= TREES_SHOWN_AT_FIRST}>
-                  <summary className="cursor-pointer">
-                    <span className="font-medium">{type}</span>: {count(rows, 'row')},{' '}
-                    {count(trees.length, 'tree')}
-                  </summary>
-                  <p className="mt-1 pl-4 text-sm break-words text-slate-700">
-                    By OBJECTID: {trees.join(', ')}
-                  </p>
-                </details>
+          <ul className="mt-3 border-t border-rule">
+            {groups.map((group) => (
+              <li key={group.type} className="border-b border-rule">
+                <FlagLine {...group} />
               </li>
             ))}
           </ul>
         </>
       )}
     </section>
+  )
+}
+
+function FlagLine({ type, rows, trees }: FlagGroup) {
+  // Tree IDs are TBC on every tree or on none, and TBC is no help in finding one.
+  const hasTreeIds = trees.some(({ treeId }) => treeId !== 'TBC')
+  return (
+    <details className="group">
+      <summary className="flex cursor-pointer list-none items-baseline gap-x-3 px-1 py-2 hover:bg-paper-shade [&::-webkit-details-marker]:hidden">
+        <svg viewBox="0 0 10 10" className="size-2.5 shrink-0 self-center group-open:rotate-90" aria-hidden="true">
+          <path d="M2 0 9 5 2 10Z" fill="currentColor" />
+        </svg>
+        <span className="grow font-medium">{type}</span>
+        <span className="shrink-0 text-sm whitespace-nowrap text-ink-soft tabular-nums">
+          {count(rows, 'row')}, {count(trees.length, 'tree')}
+        </span>
+      </summary>
+      <div className="mb-3 max-h-72 overflow-auto rounded-sm border border-rule bg-white" tabIndex={0} role="region" aria-label={`Trees: ${type}`}>
+        <table className="w-full text-left text-sm tabular-nums">
+          <thead className="sticky top-0 bg-paper-shade">
+            <tr>
+              {['Proposed Tree ID', ...(hasTreeIds ? ['Tree ID'] : []), 'OBJECTID'].map((heading) => (
+                <th key={heading} scope="col" className="px-3 py-1.5 font-semibold">
+                  {heading}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {trees.map((tree) => (
+              <FlaggedTreeLine key={tree.rowNumber} tree={tree} hasTreeId={hasTreeIds} />
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  )
+}
+
+function FlaggedTreeLine({ tree, hasTreeId }: { tree: FlaggedTree; hasTreeId: boolean }) {
+  return (
+    <tr className="border-t border-paper-shade">
+      <td className="px-3 py-1 font-semibold">{tree.proposedTreeId}</td>
+      {hasTreeId && <td className="px-3 py-1">{tree.treeId}</td>}
+      <td className="px-3 py-1">{tree.objectId ?? `none (row ${tree.rowNumber} of the tree file)`}</td>
+    </tr>
   )
 }
 

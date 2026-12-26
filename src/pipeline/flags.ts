@@ -33,8 +33,18 @@ export interface FlagGroup {
   type: string
   /** How many rows of All GLTA have the flag. */
   rows: number
-  /** The OBJECTIDs of the trees those rows belong to. */
-  trees: string[]
+  /** The trees those rows belong to, in the order of the rows. */
+  trees: FlaggedTree[]
+}
+
+/** What a flagged tree can be looked up by. */
+export interface FlaggedTree {
+  proposedTreeId: string
+  treeId: string
+  /** Null when the tree file doesn't give one. */
+  objectId: string | null
+  /** Its row in the tree file. */
+  rowNumber: number
 }
 
 /** Groups the flags on the finished rows by type, in the order they first appear. */
@@ -45,7 +55,7 @@ export function groupFlags(matchedTrees: MatchedTree[]): FlagGroup[] {
     for (const type of new Set(typesByRow.flatMap((types) => [...types]))) {
       const group = groups.get(type) ?? { type, rows: 0, trees: [] }
       group.rows += typesByRow.filter((types) => types.has(type)).length
-      group.trees.push(treeName(tree))
+      group.trees.push(flaggedTree(tree))
       groups.set(type, group)
     }
   }
@@ -56,8 +66,11 @@ function rowFlags(tree: Tree, prf: Prf): Flag[] {
   return [...tree.flags, ...prf.flags]
 }
 
-function treeName(tree: Tree): string {
-  return isMissing(tree.objectId)
-    ? `no OBJECTID (row ${tree.rowNumber} of the tree file)`
-    : String(tree.objectId)
+function flaggedTree(tree: Tree): FlaggedTree {
+  return {
+    proposedTreeId: tree.proposedTreeId ?? 'TBC',
+    treeId: String(tree.treeId),
+    objectId: isMissing(tree.objectId) ? null : String(tree.objectId).trim(),
+    rowNumber: tree.rowNumber,
+  }
 }

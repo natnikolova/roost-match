@@ -91,8 +91,41 @@ test('groups flags by type, with how many rows and which trees each one affects'
     ],
   )
 
-  expect(finished(result).flagGroups).toEqual([
-    { type: 'Tree species missing', rows: 2, trees: ['7'] },
-    { type: 'Feature height missing', rows: 3, trees: ['7', 'no OBJECTID (row 4 of the tree file)'] },
+  expect(finished(result).flagGroups).toMatchObject([
+    { type: 'Tree species missing', rows: 2, trees: [{ objectId: '7' }] },
+    { type: 'Feature height missing', rows: 3, trees: [{ objectId: '7' }, { objectId: null, rowNumber: 4 }] },
   ])
+})
+
+test('names each flagged tree by its Proposed Tree ID and its Tree ID', async () => {
+  const result = await processRows(
+    [
+      { ...TREE, 'Tree ID': 'T4', Northing: 300000, DBH_cm: null },
+      { ...TREE, 'Tree ID': 'T9', Northing: 300500, OBJECTID: 8, GlobalID: 'tree-ash' },
+    ],
+    [PRF, { ...PRF, GlobalIDLinkSite: 'tree-ash' }],
+  )
+
+  expect(finished(result).flagGroups).toEqual([
+    {
+      type: 'DBH missing',
+      rows: 1,
+      trees: [{ proposedTreeId: 'T02', treeId: 'T4', objectId: '7', rowNumber: 2 }],
+    },
+  ])
+})
+
+test('names flagged trees with TBC wherever the sheet says TBC', async () => {
+  const result = await processRows(
+    [{ ...TREE, 'Tree ID': 'T4?', Easting: null, Northing: null, DBH_cm: null }],
+    [PRF],
+  )
+
+  const { rows, flagGroups } = finished(result)
+  expect(rows).toMatchObject([{ 'Tree ID': 'TBC', 'Proposed Tree ID': 'TBC' }])
+  expect(flagGroups).toContainEqual({
+    type: 'DBH missing',
+    rows: 1,
+    trees: [{ proposedTreeId: 'TBC', treeId: 'TBC', objectId: '7', rowNumber: 2 }],
+  })
 })

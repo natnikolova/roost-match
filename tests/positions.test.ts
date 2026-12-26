@@ -197,7 +197,7 @@ test('flags a tree outside the National Grid area, and keeps its row', async () 
   expect(finished(result).flagGroups).toContainEqual({
     type: 'Tree outside of GB',
     rows: 4,
-    trees: ['2', '3', '4', '5'],
+    trees: ['2', '3', '4', '5'].map((objectId) => expect.objectContaining({ objectId, proposedTreeId: 'TBC' })),
   })
 })
 
@@ -302,7 +302,11 @@ test('flags a tree whose Easting/Northing and X/Y are more than 100 m apart, wit
     'The position in Easting and Northing is 500 m from the one in X and Y, so check which is right',
   ])
   expect(rows[1]).toMatchObject({ X: 325183, Y: 673539 })
-  expect(flagGroups).toContainEqual({ type: 'The two positions differ', rows: 3, trees: ['2', '3', '4'] })
+  expect(flagGroups).toContainEqual({
+    type: 'The two positions differ',
+    rows: 3,
+    trees: ['2', '3', '4'].map((objectId) => expect.objectContaining({ objectId })),
+  })
 })
 
 test('compares the two positions only when X/Y can be a place in GB', async () => {
