@@ -2,6 +2,8 @@ import { groupFlags, type FlagGroup } from './pipeline/flags.ts'
 import { findRepeatedTrees, matchPrfs } from './pipeline/matchPrfs.ts'
 import { flagMissingDetails } from './pipeline/missingDetails.ts'
 import { toOutputRows, type OutputRow } from './pipeline/outputRows.ts'
+import { inRowOrder } from './pipeline/rowOrder.ts'
+import { settleTreeIds } from './pipeline/treeIds.ts'
 import {
   headingsNotFound,
   PRF_FIELDS,
@@ -73,22 +75,30 @@ export async function processSurvey(files: SurveyFiles): Promise<SurveyResult> {
   const { matchedTrees, unmatchedPrfs } = matchPrfs(trees, prfs)
   const notices: string[] = []
 
+  notices.push(...settleTreeIds(trees, treeColumns.treeId !== undefined))
+
   // Last, so that it checks the details as they will appear in the rows.
   flagMissingDetails(matchedTrees)
 
+  // After everything that can change a Tree ID, a position or a Feature Reference, or add a row.
+  const orderedTrees = inRowOrder(matchedTrees)
+
+  // Without a Tree ID column, Tree IDs are TBC rather than blank, and a notice says so.
+  const { treeId: _, ...fieldsLeftBlank } = TREE_FIELDS
+
   return {
     ok: true,
-    rows: toOutputRows(matchedTrees),
+    rows: toOutputRows(orderedTrees),
     totals: {
       trees: trees.length,
       prfs: prfs.length,
       unmatchedPrfs: unmatchedPrfs.length,
       treesWithoutPrfs: matchedTrees.filter(({ prfs }) => prfs.length === 0).length,
     },
-    flagGroups: groupFlags(matchedTrees),
+    flagGroups: groupFlags(orderedTrees),
     notices,
     columnsNotFound: [
-      ...headingsNotFound(TREE_FIELDS, treeColumns),
+      ...headingsNotFound(fieldsLeftBlank, treeColumns),
       ...headingsNotFound(PRF_FIELDS, prfColumns),
     ],
   }
