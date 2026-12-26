@@ -16,6 +16,14 @@ export function isEmpty(cell: Cell): boolean {
   return cell === null || String(cell).trim() === ''
 }
 
+/** Reads a number, also when it is text with spaces or with commas between the thousands. */
+export function readNumber(cell: Cell): number | null {
+  if (typeof cell === 'number') return cell
+  const text = String(cell).replace(/\s/g, '')
+  const isNumber = /^[+-]?(\d+|\d{1,3}(,\d{3})+)(\.\d*)?$/.test(text)
+  return isNumber ? Number(text.replaceAll(',', '')) : null
+}
+
 /** Whether the cell holds an error, such as #N/A from a failed lookup, instead of a value. */
 export function isExcelError(cell: Cell): boolean {
   return /^#(N\/A|REF!|VALUE!|DIV\/0!|NAME\?|NUM!|NULL!|SPILL!|CALC!|FIELD!|BLOCKED!|CONNECT!|UNKNOWN!|BUSY!|GETTING_DATA)$/i.test(

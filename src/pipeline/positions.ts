@@ -1,6 +1,6 @@
 import { headingsOf, type CoordinatePair } from '../reading/coordinateColumns.ts'
 import type { Tree } from '../reading/fields.ts'
-import { isMissing, type Cell } from '../reading/readTable.ts'
+import { isMissing, readNumber, type Cell } from '../reading/readTable.ts'
 import { raiseFlag } from './flags.ts'
 import { isOnNationalGrid, toGridReference, type Position } from './gridReference.ts'
 
@@ -94,14 +94,6 @@ function recordedFor(tree: Tree, pairs: CoordinatePair[]): Recorded[] {
 
 function toUse(recorded: Recorded[]): Recorded | undefined {
   return recorded.find(({ numbers }) => numbers !== null) ?? recorded[0]
-}
-
-/** Reads a number, also when it is text with spaces or with commas between the thousands. */
-function readNumber(cell: Cell): number | null {
-  if (typeof cell === 'number') return cell
-  const text = String(cell).replace(/\s/g, '')
-  const isNumber = /^[+-]?(\d+|\d{1,3}(,\d{3})+)(\.\d*)?$/.test(text)
-  return isNumber ? Number(text.replaceAll(',', '')) : null
 }
 
 function looksLikeDegrees({ across, up, numbers }: Recorded): boolean {

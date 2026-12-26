@@ -59,6 +59,14 @@ function readMonthFirst(cell: Cell): number | null {
   return year === undefined ? readUnambiguous(cell) : toNumber(year, Number(month), day, time)
 }
 
+/** Whether text is a date, also when it's only a day and a month: 02-Mar, or Mar-26 for a year. */
+export function isDate(cell: Cell): boolean {
+  if (typeof cell !== 'string' || /^\d+(\.\d+)?$/.test(cell.trim())) return false
+  const [, before, after] = /^(?:\d\d?[\s-])?([a-z]{3,9})$|^([a-z]{3,9})[\s-]\d\d?$/i.exec(cell.trim()) ?? []
+  const dayAndMonth = /\d/.test(cell) && monthNamed(before ?? after ?? '-') > 0
+  return dayAndMonth || readDayFirst(cell) !== null || readMonthFirst(cell) !== null
+}
+
 /** Reads the dates that only have one meaning. */
 function readUnambiguous(cell: Cell): number | null {
   const text = toText(cell)
