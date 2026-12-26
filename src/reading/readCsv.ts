@@ -1,8 +1,15 @@
 import Papa from 'papaparse'
-import type { Cell } from './readTable.ts'
+import { UnusableFileError, type Cell, type SourceFile } from './readTable.ts'
 
-export function readCsv(bytes: Uint8Array): Cell[][] {
-  const { data } = Papa.parse<string[]>(decode(bytes), { delimitersToGuess: [',', ';', '\t'] })
+export function readCsv(file: SourceFile): Cell[][] {
+  const { data, errors } = Papa.parse<string[]>(decode(file.bytes), {
+    delimitersToGuess: [',', ';', '\t'],
+  })
+  const badQuote = errors.find(({ type }) => type === 'Quotes')
+  if (badQuote?.row !== undefined)
+    throw new UnusableFileError(
+      `${file.name} is damaged at row ${badQuote.row + 1}: a quotation mark (") isn't closed or is out of place, so it's unclear where the next column starts. Correct it, or export the file again.`,
+    )
   return data.map((row) => row.map(toCell))
 }
 

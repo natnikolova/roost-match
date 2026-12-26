@@ -26,7 +26,9 @@ import {
   TREE_FIELDS,
   type Tree,
 } from './reading/fields.ts'
-import { columnName, readTable, UnusableFileError, type SourceFile, type Table } from './reading/readTable.ts'
+import { openTable } from './reading/openTable.ts'
+import { columnName, UnusableFileError, type SourceFile, type Table } from './reading/readTable.ts'
+import { listOf } from './wording.ts'
 
 export interface SurveyFiles {
   trees: SourceFile
@@ -191,7 +193,7 @@ export async function processSurvey(files: SurveyFiles, choices: ColumnChoices =
 
 async function tryToRead(file: SourceFile): Promise<Table | UnusableFileError> {
   try {
-    return await readTable(file)
+    return await openTable(file)
   } catch (error) {
     if (error instanceof UnusableFileError) return error
     throw error
@@ -202,10 +204,8 @@ function headingsFound(table: Table): string {
   return `Headings found: ${table.headings.filter((heading) => heading.trim() !== '').join(', ')}.`
 }
 
-const listFormat = new Intl.ListFormat('en-GB')
-
 function repeatedTreeError(file: SourceFile, trees: Tree[]): string {
-  const rows = listFormat.format(trees.map((tree) => String(tree.rowNumber)))
+  const rows = listOf(trees.map((tree) => String(tree.rowNumber)))
   return `${file.name}: rows ${rows} have the same GlobalID (${trees[0]?.globalId}). Each tree needs its own GlobalID, so remove or correct the repeated tree.`
 }
 

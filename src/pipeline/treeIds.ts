@@ -1,5 +1,6 @@
 import type { Tree } from '../reading/fields.ts'
 import { isMissing, type Cell } from '../reading/readTable.ts'
+import { firstFew, listWithMore, rowsNumbered } from '../wording.ts'
 
 /** A properly numbered Tree ID, such as T01: the prefix t and the number 1. Capitals and spaces don't count. */
 interface NumberedTreeId {
@@ -83,17 +84,5 @@ function describeGaps(trees: Tree[]): string[] {
 }
 
 function rowsOf(trees: Tree[]): string {
-  const numbers = trees.map(({ rowNumber }) => String(rowNumber))
-  return `${trees.length === 1 ? 'row' : 'rows'} ${firstFew(numbers)}`
-}
-
-function firstFew(items: string[]): string {
-  const shown = items.slice(0, 5)
-  return listWithMore(shown, items.length - shown.length)
-}
-
-const listFormat = new Intl.ListFormat('en-GB')
-
-function listWithMore(items: string[], more: number): string {
-  return listFormat.format(more > 0 ? [...items, `${more.toLocaleString('en-GB')} more`] : items)
+  return rowsNumbered(trees.map(({ rowNumber }) => rowNumber))
 }

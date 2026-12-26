@@ -46,3 +46,26 @@ test('keeps the accents of a UTF-8 file that has a few bytes from Windows-1252 i
     { 'GLTA Notes': 'Ivy on a vétéran' },
   ])
 })
+
+const NAMED_ROW = 'Correct it, or export the file again.'
+
+test.each([
+  ['the last', 'tree-oak,b,"Wound,Ivy\r\ntree-oak,c,Tear-out,Moss\r\n', 3],
+  ['an earlier', '"tree-oak,b,Wound,Ivy\r\ntree-oak,c,"Tear-out",Moss\r\ntree-oak,d,Wound,Moss\r\n', 3],
+])('stops at a quotation mark that is never closed, on %s row', async (_, rows, row) => {
+  const prfs = csvOf('prfs.csv', PRFS.replace('tree-oak,b,Wound,Ivy\r\n', rows))
+  const result = await processSurvey({ trees: csvOf('trees.csv', TREES), prfs })
+
+  expect(stopped(result)).toEqual([
+    `prfs.csv is damaged at row ${row}: a quotation mark (") isn't closed or is out of place, so it's unclear where the next column starts. ${NAMED_ROW}`,
+  ])
+})
+
+test('stops at a row with more filled cells than there are headings', async () => {
+  const trees = 'OBJECTID,GlobalID,Tree Species,Easting,Northing\r\n7,tree-oak,Oak, old,400000,300000\r\n8,tree-ash,Ash,400000,300000,,\r\n'
+  const result = await processSurvey({ trees: csvOf('trees.csv', trees), prfs: csvOf('prfs.csv', PRFS) })
+
+  expect(stopped(result)).toEqual([
+    "trees.csv is damaged: row 2 has more cells than there are headings, usually because a value has a comma in it and isn't in quotation marks. Correct it, or export the file again. If the extra cells belong there, give their column a heading.",
+  ])
+})
