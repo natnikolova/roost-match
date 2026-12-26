@@ -1,12 +1,16 @@
+import { listOf } from '../wording.ts'
 import {
   comparableHeading,
+  fieldLabel,
   fieldsNotFound,
   PRF_FIELDS,
   TREE_FIELDS,
   type FieldHeadings,
+  type Recognition,
   type RecognisedColumns,
+  type RivalColumns,
 } from './fields.ts'
-import { columnName, isMissing, type Table } from './readTable.ts'
+import { columnLetters, columnName, isMissing, type Table } from './readTable.ts'
 
 export type FileKind = 'trees' | 'prfs'
 
@@ -16,7 +20,7 @@ export interface ColumnChoices {
   prfs?: RecognisedColumns<typeof PRF_FIELDS>
 }
 
-/** What can be picked by hand in one file, because some of its columns weren't recognised. */
+/** What can be picked by hand in one file, because no column fits a field, or several do. */
 export interface ColumnsToPick {
   file: FileKind
   fields: FieldToPick[]
@@ -30,6 +34,8 @@ export interface FieldToPick {
   label: string
   /** Whether nothing can be exported without it. Any other field is left blank. */
   required: boolean
+  /** The column used unless another is picked, where several fit the field. */
+  using?: number
 }
 
 export interface OfferedColumn {
@@ -50,10 +56,10 @@ const SAMPLES = 3
 
 export function treeColumnsToPick(
   table: Table,
-  recognised: RecognisedColumns<typeof TREE_FIELDS>,
+  recognition: Recognition<typeof TREE_FIELDS>,
   pairRecognised: boolean,
 ): ColumnsToPick {
-  const [needed, optional] = fieldsToPick(TREE_FIELDS, recognised, 'globalId')
+  const [needed, optional] = fieldsToPick(TREE_FIELDS, recognition, 'globalId')
   // The tree file's own GlobalIDLinkSite links to something else, so it is never right for a tree.
   const linkHeadings = PRF_FIELDS.linkedTreeId.map(comparableHeading)
   return {
@@ -67,25 +73,27 @@ export function treeColumnsToPick(
 
 export function prfColumnsToPick(
   table: Table,
-  recognised: RecognisedColumns<typeof PRF_FIELDS>,
+  recognition: Recognition<typeof PRF_FIELDS>,
 ): ColumnsToPick {
   return {
     file: 'prfs',
-    fields: fieldsToPick(PRF_FIELDS, recognised, 'linkedTreeId').flat(),
+    fields: fieldsToPick(PRF_FIELDS, recognition, 'linkedTreeId').flat(),
     columns: offeredColumns(table),
   }
 }
 
-/** The fields that aren't in the file under any known heading: the needed one, then the others. */
+/** The fields with no column that fits, or with several: the needed one, then the others. */
 function fieldsToPick<Fields extends FieldHeadings>(
   fields: Fields,
-  recognised: RecognisedColumns<Fields>,
+  { columns, rivals }: Recognition<Fields>,
   needed: keyof Fields & string,
 ): [FieldToPick[], FieldToPick[]] {
-  const toPick = fieldsNotFound(fields, recognised).map((field) => ({
+  const using = new Map(rivals.map(({ field, columns: [best] }) => [field, best]))
+  const toPick = [...fieldsNotFound(fields, columns), ...using.keys()].map((field) => ({
     field,
-    label: fields[field]?.[0] ?? field,
+    label: fieldLabel(fields, field),
     required: field === needed,
+    ...(using.has(field) && { using: using.get(field) }),
   }))
   return [toPick.filter(({ required }) => required), toPick.filter(({ required }) => !required)]
 }
@@ -109,4 +117,25 @@ function sampleValues(table: Table, column: number): string[] {
     if (values.size === SAMPLES) break
   }
   return [...values]
+}
+
+/** Says which column is used where several fit a field, unless one of them was picked by hand. */
+export function describeRivals(
+  table: Table,
+  fields: FieldHeadings,
+  rivals: RivalColumns[],
+  picked: Partial<Record<string, number>> = {},
+): string[] {
+  return rivals
+    .filter(({ field }) => picked[field] === undefined)
+    .map(({ field, columns }) => {
+      const headings = columns.map((column) => comparableHeading(table.headings[column] ?? ''))
+      const sameHeading = new Set(headings).size < headings.length
+      const names = columns.map(
+        (column) =>
+          columnName(table, column) + (sameHeading ? ` (column ${columnLetters(column)})` : ''),
+      )
+      const others = names.length === 2 ? 'the other column' : 'another column'
+      return `${table.name} has ${names.length} columns that fit ${fieldLabel(fields, field)}, with different values: ${listOf(names)}. ${names[0]} is used. If that is wrong, choose ${others}.`
+    })
 }

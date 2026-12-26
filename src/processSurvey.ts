@@ -14,6 +14,7 @@ import { summariseTrees, type TreeSummary } from './pipeline/treeSummaries.ts'
 import { addPrfsToTreesWithout } from './pipeline/treesWithoutPrfs.ts'
 import { coordinatePairsIn, headingsOf, type CoordinatePair } from './reading/coordinateColumns.ts'
 import {
+  describeRivals,
   prfColumnsToPick,
   treeColumnsToPick,
   type ColumnChoices,
@@ -90,7 +91,7 @@ export async function processSurvey(files: SurveyFiles, choices: ColumnChoices =
     trees: recogniseColumns(treeTable, TREE_FIELDS),
     prfs: recogniseColumns(prfTable, PRF_FIELDS),
   }
-  const pairRecognised = coordinatePairsIn(treeTable, recognised.trees).length > 0
+  const pairRecognised = coordinatePairsIn(treeTable, recognised.trees.columns).length > 0
   // From what was recognised, whatever has been picked since, so that a pick can be corrected.
   const columnsToPick = [
     treeColumnsToPick(treeTable, recognised.trees, pairRecognised),
@@ -99,12 +100,12 @@ export async function processSurvey(files: SurveyFiles, choices: ColumnChoices =
 
   const { easting, northing } = choices.trees ?? {}
   const treeColumns = {
-    ...recognised.trees,
+    ...recognised.trees.columns,
     ...choices.trees,
     // Picked as a pair, so a half that was recognised doesn't stand in for one that wasn't picked.
     ...(pairRecognised ? {} : { easting, northing }),
   }
-  const prfColumns = { ...recognised.prfs, ...choices.prfs }
+  const prfColumns = { ...recognised.prfs.columns, ...choices.prfs }
   const coordinatePairs = coordinatePairsIn(treeTable, treeColumns)
   const stop = (errors: string[]): StoppedSurvey => ({ ok: false, errors, columnsToPick })
 
@@ -150,6 +151,8 @@ export async function processSurvey(files: SurveyFiles, choices: ColumnChoices =
   const notices = [
     ...treeTable.notices,
     ...prfTable.notices,
+    ...describeRivals(treeTable, TREE_FIELDS, recognised.trees.rivals, choices.trees),
+    ...describeRivals(prfTable, PRF_FIELDS, recognised.prfs.rivals, choices.prfs),
     ...describeRowsLeftOut(treeTable, notTrees),
   ]
 

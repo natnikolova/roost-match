@@ -38,7 +38,8 @@ export function columnName(table: Pick<Table, 'headings'>, column: number): stri
   return table.headings[column]?.trim() || `Column ${columnLetters(column)} (no heading)`
 }
 
-function columnLetters(column: number): string {
+/** What Excel calls a column: A for 0, AA for 26. */
+export function columnLetters(column: number): string {
   const before = column < 26 ? '' : columnLetters(Math.floor(column / 26) - 1)
   return before + String.fromCharCode(65 + (column % 26))
 }

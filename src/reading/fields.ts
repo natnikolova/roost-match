@@ -2,7 +2,7 @@ import type { Flagged } from '../pipeline/flags.ts'
 import type { Position } from '../pipeline/gridReference.ts'
 import type { NoPosition } from '../pipeline/positions.ts'
 import { COORDINATE_FIELDS } from './coordinateColumns.ts'
-import type { Cell, Table } from './readTable.ts'
+import { isMissing, type Cell, type Table, type TableRow } from './readTable.ts'
 
 /** What the app needs from the tree file, and the headings each field goes by, best first. */
 export const TREE_FIELDS = {
@@ -65,11 +65,42 @@ export type Prf = FieldRecord<typeof PRF_FIELDS>
 /** Which column of the file holds each field. A field that isn't in the file is left out. */
 export type RecognisedColumns<Fields extends FieldHeadings> = Partial<Record<keyof Fields, number>>
 
+/** Two or more columns of the file that fit the same field but don't hold the same values. */
+export interface RivalColumns {
+  field: string
+  /** Best first. The best one is used unless another is picked by hand. */
+  columns: number[]
+}
+
+export interface Recognition<Fields extends FieldHeadings> {
+  columns: RecognisedColumns<Fields>
+  rivals: RivalColumns[]
+}
+
+/** Finds the column of each field. An empty column gives way to another that fits the same field. */
 export function recogniseColumns<Fields extends FieldHeadings>(
   table: Table,
   fields: Fields,
-): RecognisedColumns<Fields> {
-  return matchHeadings(table.headings, fields)
+): Recognition<Fields> {
+  const columns: RecognisedColumns<Fields> = {}
+  const rivals: RivalColumns[] = []
+  for (const field of Object.keys(fields) as (keyof Fields & string)[]) {
+    const fitting = fittingColumns(table.headings, fields[field] ?? [])
+    const filled = fitting.filter((column) => table.rows.some((row) => valueIn(row, column) !== ''))
+    const best = filled[0] ?? fitting[0]
+    if (best === undefined) continue
+    columns[field] = best
+    const differing = filled.filter((column) =>
+      table.rows.some((row) => valueIn(row, column) !== valueIn(row, best)),
+    )
+    if (differing.length > 0) rivals.push({ field, columns: [best, ...differing] })
+  }
+  return { columns, rivals }
+}
+
+function valueIn({ cells }: TableRow, column: number): string {
+  const cell = cells[column] ?? null
+  return isMissing(cell) ? '' : String(cell).trim()
 }
 
 /** Finds the column of each field by its heading alone, whatever is in it. */
@@ -77,13 +108,25 @@ export function matchHeadings<Fields extends FieldHeadings>(
   headings: string[],
   fields: Fields,
 ): RecognisedColumns<Fields> {
-  const inFile = headings.map(comparableHeading)
   const columns: RecognisedColumns<Fields> = {}
   for (const field of Object.keys(fields) as (keyof Fields & string)[]) {
-    const heading = fields[field]?.map(comparableHeading).find((name) => inFile.includes(name))
-    if (heading !== undefined) columns[field] = inFile.indexOf(heading)
+    const [best] = fittingColumns(headings, fields[field] ?? [])
+    if (best !== undefined) columns[field] = best
   }
   return columns
+}
+
+/** The columns with any of these headings, in the order of `names`, which is best first. */
+function fittingColumns(headings: string[], names: string[]): number[] {
+  const inFile = headings.map(comparableHeading)
+  return names
+    .map(comparableHeading)
+    .flatMap((name) => inFile.flatMap((heading, column) => (heading === name ? column : [])))
+}
+
+/** What a field is called on screen. */
+export function fieldLabel(fields: FieldHeadings, field: string): string {
+  return fields[field]?.[0] ?? field
 }
 
 /** The preferred headings of the fields that All GLTA shows but the file doesn't have. */

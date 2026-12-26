@@ -80,10 +80,12 @@ function ColumnSelect({ field, columns, selected, onSelect }: ColumnSelectProps)
       <span className="text-sm">{field.label}</span>
       <select
         className="mt-1 block w-full rounded-md border border-slate-400 bg-white px-2 py-2 text-slate-900"
-        value={selected ?? ''}
+        value={selected ?? field.using ?? ''}
         onChange={({ target }) => onSelect(target.value === '' ? undefined : Number(target.value))}
       >
-        <option value="">{field.required ? 'Choose a column' : 'Leave blank'}</option>
+        {field.using === undefined && (
+          <option value="">{field.required ? 'Choose a column' : 'Leave blank'}</option>
+        )}
         {columns.map(({ column, name, samples }) => (
           <option key={column} value={column}>
             {name} {samples.length > 0 ? `– ${samples.map(shorten).join(', ')}` : '(empty)'}
