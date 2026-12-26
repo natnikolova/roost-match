@@ -11,9 +11,13 @@ const RATINGS = ['FAR', 'PRF', 'PRF-M', 'PRF-I', 'NONE'] as const
 
 type Rating = (typeof RATINGS)[number]
 
-/** Flags ratings that can't be used, and trees whose own rating isn't the one their PRFs give. */
+/**
+ * Flags ratings that can't be used, and trees whose own rating isn't the one their PRFs give.
+ * Trees with no PRFs have nothing to compare.
+ */
 export function flagRatings(matchedTrees: MatchedTree[]): void {
   for (const { tree, prfs } of matchedTrees) {
+    if (prfs.length === 0) continue
     const treeRating = indicativeTreePrf(prfs)
     if (treeRating === null) raiseFlag(tree, 'No recognised Feature PRF to rate the tree by')
     const agrees = treeRating !== null && toRating(tree.ownRating) === treeRating
@@ -23,7 +27,7 @@ export function flagRatings(matchedTrees: MatchedTree[]): void {
   }
 }
 
-function flagUnrecognisedRating(prf: Prf): void {
+export function flagUnrecognisedRating(prf: Prf): void {
   if (!isMissing(prf.rating) && toRating(prf.rating) === null)
     raiseFlagWithValue(prf, 'Feature PRF not recognised', prf.rating)
 }

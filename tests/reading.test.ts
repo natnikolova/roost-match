@@ -87,7 +87,7 @@ test('finishes the made-up sample files', async () => {
 
   const { rows, totals, columnsNotFound } = finished(await processSurvey({ trees, prfs }))
 
-  expect(rows).toHaveLength(16)
+  expect(rows).toHaveLength(17)
   expect(totals).toEqual({ trees: 9, prfs: 18, unmatchedPrfs: 2, treesWithoutPrfs: 1 })
   expect(columnsNotFound).toEqual([])
 })

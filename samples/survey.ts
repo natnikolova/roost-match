@@ -40,12 +40,14 @@ const features = ['Knot-hole', 'Wound', 'Tear-out', 'Lifting bark', 'Hazard beam
 const orientations = ['N', 'SE', 'S', 'W']
 const ratings = ['PRF-I', 'PRF-M', 'PRF-I', 'FAR', 'PRF']
 
+/** Tree 5 has a repeated letter and a blank one. */
+const letters = ['a', 'b', 'c', 'a', 'a', 'b', 'a', 'a', 'a', 'b', null, 'a', 'a', 'b', 'a', 'b', 'a', 'a']
+
 export const MADE_UP_PRFS: MadeUpRow[] = prfTrees.map((tree, index) => {
-  const letter = 'abcdefgh'[prfTrees.slice(0, index).filter((earlier) => earlier === tree).length]
   return {
     'OBJECTID *': 500 + index,
     GlobalIDLinkSite: treeId(tree),
-    'Feature Reference *': letter ?? null,
+    'Feature Reference *': letters[index] ?? null,
     'Feature Description': features[index % features.length] ?? null,
     'Feature Height': index === 6 ? '<Null>' : 2 + (index % 7),
     'Feature Orientation': orientations[index % orientations.length] ?? null,

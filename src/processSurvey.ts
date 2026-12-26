@@ -1,8 +1,10 @@
+import { letterPrfs } from './pipeline/featureReferences.ts'
 import { groupFlags, type FlagGroup } from './pipeline/flags.ts'
 import { findRepeatedTrees, matchPrfs } from './pipeline/matchPrfs.ts'
 import { flagMissingDetails } from './pipeline/missingDetails.ts'
 import { toOutputRows, type OutputRow } from './pipeline/outputRows.ts'
 import { flagRatings } from './pipeline/ratings.ts'
+import { addPrfsToTreesWithout } from './pipeline/treesWithoutPrfs.ts'
 import {
   headingsNotFound,
   PRF_FIELDS,
@@ -23,7 +25,7 @@ export interface SurveyTotals {
   prfs: number
   /** PRFs left out because they match no tree. */
   unmatchedPrfs: number
-  /** Trees that no PRF links to. */
+  /** Trees that no PRF links to. Each one still has a row, made from the tree's own details. */
   treesWithoutPrfs: number
 }
 
@@ -35,7 +37,7 @@ export interface FinishedSurvey {
   flagGroups: FlagGroup[]
   /** What to know about the files as a whole, in plain sentences. */
   notices: string[]
-  /** Columns that neither file has under any known heading. They are blank in the rows. */
+  /** Columns of All GLTA that neither file has under any known heading. */
   columnsNotFound: string[]
 }
 
@@ -74,7 +76,16 @@ export async function processSurvey(files: SurveyFiles): Promise<SurveyResult> {
   const { matchedTrees, unmatchedPrfs } = matchPrfs(trees, prfs)
   const notices: string[] = []
 
+  const treesWithoutPrfs = matchedTrees.filter(({ prfs }) => prfs.length === 0).length
+  if (trees.length > 0 && treesWithoutPrfs === trees.length)
+    notices.push(
+      'No PRF matches any tree, so every row uses the tree’s own details. Check that both files are from the same project and in the right boxes.',
+    )
+
+  letterPrfs(matchedTrees)
+  // Before trees without PRFs get one, because its rating is the tree's own: nothing to compare.
   flagRatings(matchedTrees)
+  addPrfsToTreesWithout(matchedTrees)
 
   // Last, so that it checks the details as they will appear in the rows.
   flagMissingDetails(matchedTrees)
@@ -86,7 +97,7 @@ export async function processSurvey(files: SurveyFiles): Promise<SurveyResult> {
       trees: trees.length,
       prfs: prfs.length,
       unmatchedPrfs: unmatchedPrfs.length,
-      treesWithoutPrfs: matchedTrees.filter(({ prfs }) => prfs.length === 0).length,
+      treesWithoutPrfs,
     },
     flagGroups: groupFlags(matchedTrees),
     notices,

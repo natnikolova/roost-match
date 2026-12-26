@@ -17,6 +17,7 @@ export const TREE_FIELDS = {
 /** What the app needs from the PRF file, and the headings each field goes by, best first. */
 export const PRF_FIELDS = {
   linkedTreeId: ['GlobalIDLinkSite', 'GlobalIDLinks'],
+  prfObjectId: ['OBJECTID'],
   featureReference: ['Feature Reference', 'Feature Ref', 'FeatRef'],
   description: ['Feature Description', 'FeatDescription', 'Description'],
   height: ['Feature Height', 'FeatHeight', 'Height'],
@@ -28,10 +29,11 @@ export const PRF_FIELDS = {
   evidence: ['GLTA Evidence', 'Evidence'],
   limitations: ['GLTA Limitations', 'Limitations'],
   notes: ['GLTA Notes', 'Notes'],
+  dateRecorded: ['Create Date', 'Creation Date', 'Created Date', 'Date Created', 'Date Recorded'],
 } satisfies FieldHeadings
 
 /** Fields that are only checked or worked with. All GLTA has no column that they would leave blank. */
-const FIELDS_WITHOUT_A_COLUMN = ['ownRating']
+const FIELDS_WITHOUT_A_COLUMN = ['ownRating', 'prfObjectId', 'dateRecorded']
 
 type FieldHeadings = Record<string, string[]>
 type FieldRecord<Fields extends FieldHeadings> = Record<keyof Fields, Cell> &

@@ -13,7 +13,7 @@ export function Review({ survey }: { survey: FinishedSurvey }) {
       <Notices notices={notices} />
       {columnsNotFound.length > 0 && (
         <p className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-950">
-          Columns not found in your files, so left blank: {columnsNotFound.join(', ')}.
+          Columns not found in your files, so nothing was read for them: {columnsNotFound.join(', ')}.
         </p>
       )}
       {rows.length > 0 ? (
@@ -24,8 +24,8 @@ export function Review({ survey }: { survey: FinishedSurvey }) {
         </>
       ) : (
         <p className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-950">
-          No PRF matches any tree, so there is nothing to download. Check that both files are from
-          the same project and in the right boxes.
+          The tree file has headings but no trees, so there is nothing to download. Check it is the
+          right file, or export it again.
         </p>
       )}
     </section>
