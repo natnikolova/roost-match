@@ -1,5 +1,6 @@
 import type { Prf, Tree } from '../reading/fields.ts'
 import type { Cell } from '../reading/readTable.ts'
+import { missingInformation } from './flags.ts'
 import type { MatchedTree } from './matchPrfs.ts'
 
 /** The columns of All GLTA, in order. */
@@ -63,6 +64,6 @@ function toOutputRow(tree: Tree, prf: Prf): OutputRow {
     'X': null, // ticket 3
     'Y': null, // ticket 3
     'OSGR': null, // ticket 3
-    'Missing information': null, // ticket 2
+    'Missing information': missingInformation(tree, prf),
   }
 }

@@ -9,6 +9,11 @@ export interface SourceFile {
 
 export type Cell = string | number | boolean | null
 
+/** Whether nothing was recorded. GIS exports that as a blank cell or as the text <Null>. */
+export function isMissing(cell: Cell): boolean {
+  return ['', '<null>'].includes(String(cell ?? '').trim().toLowerCase())
+}
+
 /** A file's cells, exactly as exported: one heading row, then the data rows. */
 export interface Table {
   headings: string[]

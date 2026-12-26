@@ -1,3 +1,4 @@
+import type { Flagged } from '../pipeline/flags.ts'
 import type { Cell, Table } from './readTable.ts'
 
 /** What the app needs from the tree file, and the headings each field goes by, best first. */
@@ -18,6 +19,7 @@ export const PRF_FIELDS = {
   description: ['Feature Description', 'FeatDescription', 'Description'],
   height: ['Feature Height', 'FeatHeight', 'Height'],
   orientation: ['Feature Orientation', 'FeatOrientation', 'Orientation'],
+  rating: ['Feature PRF', 'GLTA Roost Suitability'],
   hibernation: ['GLTA Hibernation', 'Hibernation'],
   location: ['GLTA Feature Location', 'GLTAFeatureLoc', 'Feature Location'],
   possibleToClimb: ['GLTA Possible to Climb', 'GLTAPossible2Climb', 'Possible to Climb'],
@@ -27,10 +29,11 @@ export const PRF_FIELDS = {
 } satisfies FieldHeadings
 
 type FieldHeadings = Record<string, string[]>
-type FieldRecord<Fields extends FieldHeadings> = Record<keyof Fields, Cell> & {
-  /** The row's number in the spreadsheet. */
-  rowNumber: number
-}
+type FieldRecord<Fields extends FieldHeadings> = Record<keyof Fields, Cell> &
+  Flagged & {
+    /** The row's number in the spreadsheet. */
+    rowNumber: number
+  }
 
 export type Tree = FieldRecord<typeof TREE_FIELDS>
 export type Prf = FieldRecord<typeof PRF_FIELDS>
@@ -81,6 +84,7 @@ export function toRecords<Fields extends FieldHeadings>(
       ({
         ...Object.fromEntries(Object.keys(fields).map((field) => [field, valueOf(cells, field)])),
         rowNumber: number,
+        flags: [],
       }) as FieldRecord<Fields>,
   )
 }
