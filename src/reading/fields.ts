@@ -5,6 +5,7 @@ import type { Cell, Table } from './readTable.ts'
 export const TREE_FIELDS = {
   globalId: ['GlobalID'],
   project: ['Project', 'ProjectSite', 'Project Name'],
+  treeId: ['Tree ID', 'TreeNo', 'Tree Number', 'Tree Num', 'Tree Ref', 'Tree Reference'],
   objectId: ['OBJECTID'],
   species: ['Tree Species', 'Species'],
   description: ['Tree Description', 'Description'],

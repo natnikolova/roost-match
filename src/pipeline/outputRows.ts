@@ -46,7 +46,7 @@ export function toOutputRows(matchedTrees: MatchedTree[]): OutputRow[] {
 function toOutputRow(tree: Tree, prf: Prf, treeRating: Cell): OutputRow {
   return {
     'Project': tree.project,
-    'Tree ID': null, // ticket 5
+    'Tree ID': tree.treeId,
     'Proposed Tree ID': null, // ticket 4
     'OBJECTID': tree.objectId,
     'Tree Species': tree.species,

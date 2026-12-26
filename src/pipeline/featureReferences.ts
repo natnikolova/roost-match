@@ -3,6 +3,7 @@ import { isMissing } from '../reading/readTable.ts'
 import { raiseFlag } from './flags.ts'
 import type { MatchedTree } from './matchPrfs.ts'
 import { dateReaderFor, type DateReader } from './recordedDates.ts'
+import { compareFeatureReferences } from './rowOrder.ts'
 
 /**
  * Gives every PRF a letter that is unique within its tree, and flags the ones that change. A tree
@@ -15,7 +16,7 @@ export function letterPrfs(matchedTrees: MatchedTree[]): void {
     const unlettered = inOrderRecorded(byLetter.get(NO_LETTER) ?? [], readDate)
     byLetter.delete(NO_LETTER)
     if ([...byLetter.values()].some((sameLetter) => sameLetter.length > 1)) {
-      const lettered = [...byLetter].sort(([one], [other]) => compareLetters(one, other))
+      const lettered = [...byLetter].sort(([one], [other]) => compareFeatureReferences(one, other))
       const inOrder = lettered.flatMap(([, sameLetter]) => inOrderRecorded(sameLetter, readDate))
       giveLetters([...inOrder, ...unlettered], new Set())
     } else {
@@ -29,11 +30,6 @@ const NO_LETTER = ''
 /** The letter as it is compared: A and a are the same. */
 function currentLetter(prf: Prf): string {
   return isMissing(prf.featureReference) ? NO_LETTER : String(prf.featureReference).trim().toLowerCase()
-}
-
-/** a to z, then aa, ab and so on. */
-function compareLetters(one: string, other: string): number {
-  return compare(one.length, other.length) || compare(one, other)
 }
 
 /** Gives each PRF the next letter that isn't taken, starting from a. */
@@ -74,6 +70,6 @@ function objectId(prf: Prf): number {
   return Number.isNaN(number) ? Infinity : number
 }
 
-function compare<Value extends string | number>(one: Value, other: Value): number {
+function compare(one: number, other: number): number {
   return one === other ? 0 : one < other ? -1 : 1
 }
