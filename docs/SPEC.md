@@ -96,6 +96,7 @@ Project, Tree ID, Proposed Tree ID, OBJECTID, Tree Species, Tree Description, DB
 
 Each tree with a usable position is drawn on a map, with its Proposed Tree ID and a mark for its Indicative Tree PRF. It is for checking odd positions and the numbering, and isn't part of the saved file.
 
+- PRF-M is a red triangle, PRF-I an orange one and PRF a yellow one. FAR is a purple diamond, NONE a grey cross, and a tree with no recognised rating a white circle.
 - The map is on by default. Hide map leaves the trees on a plain background and asks no other site for anything. The choice is remembered.
 - A note says that OpenFreeMap can tell roughly which area is being looked at. It is never sent a file, a tree or an ID.
 - If the map can't be loaded, the app says so and shows the trees on the plain background.

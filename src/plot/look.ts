@@ -19,15 +19,18 @@ export interface MarkLook {
   path: string
 }
 
+const TRIANGLE = 'M0-7.5 7 5H-7Z'
+
 /**
- * Warm colours are undecided (FAR, PRF). Blues are decided, and darker for more bats. The four
- * were checked against each other for colour-blind readers, and each also has its own shape.
+ * The three triangles are the ecologists' own choice of colours. They run from dark to pale, so that
+ * they can also be told apart by readers who don't see red and orange as different. FAR ranks
+ * highest, so it has a shape and a colour of its own.
  */
 const RATING_LOOKS: Record<Rating, MarkLook> = {
-  'FAR': { name: 'FAR', fill: '#ec4647', edge: '#9f1d1f', path: 'M0-7.5 7 5H-7Z' },
-  'PRF': { name: 'PRF (undecided)', fill: '#f2a600', edge: '#8a5a00', path: 'M0-7.5 7.5 0 0 7.5-7.5 0Z' },
-  'PRF-M': { name: 'PRF-M', fill: '#1757ac', edge: '#0d356b', path: 'M-5.5-5.5H5.5V5.5H-5.5Z' },
-  'PRF-I': { name: 'PRF-I', fill: '#6aabf1', edge: '#1b64be', path: 'M-6 0A6 6 0 0 1 6 0 6 6 0 0 1-6 0Z' },
+  'FAR': { name: 'FAR', fill: '#7a2fd0', edge: '#3d1174', path: 'M0-7.5 7.5 0 0 7.5-7.5 0Z' },
+  'PRF': { name: 'PRF (undecided)', fill: '#ffe11a', edge: '#6b5600', path: TRIANGLE },
+  'PRF-M': { name: 'PRF-M', fill: '#cc1628', edge: '#650813', path: TRIANGLE },
+  'PRF-I': { name: 'PRF-I', fill: '#f98412', edge: '#863c00', path: TRIANGLE },
   'NONE': {
     name: 'NONE',
     fill: '#64748b',
