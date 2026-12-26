@@ -16,6 +16,9 @@ export function firstFew(items: string[], most = 5): string {
   return listWithMore(shown, items.length - shown.length)
 }
 
+/** How many row numbers a notice lists. */
+export const MOST_ROWS = 20
+
 /** "row 3" or "rows 3, 4 and 5". */
 export function rowsNumbered(rowNumbers: number[], most?: number): string {
   return `${rowNumbers.length === 1 ? 'row' : 'rows'} ${firstFew(rowNumbers.map(String), most)}`

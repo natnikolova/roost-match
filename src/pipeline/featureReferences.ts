@@ -1,5 +1,5 @@
 import type { Prf } from '../reading/fields.ts'
-import { isExcelError, isMissing } from '../reading/readTable.ts'
+import { isExcelError, isMissing, readNumber } from '../reading/readTable.ts'
 import { raiseFlag } from './flags.ts'
 import type { MatchedTree } from './matchPrfs.ts'
 import { dateReaderFor, type DateReader } from './recordedDates.ts'
@@ -76,8 +76,7 @@ function inOrderRecorded(prfs: Prf[], readDate: DateReader): Prf[] {
 
 /** PRFs without a usable OBJECTID go last, in file order. */
 function objectId(prf: Prf): number {
-  const number = isMissing(prf.prfObjectId) ? NaN : Number(prf.prfObjectId)
-  return Number.isNaN(number) ? Infinity : number
+  return readNumber(prf.prfObjectId) ?? Infinity
 }
 
 function compare(one: number, other: number): number {

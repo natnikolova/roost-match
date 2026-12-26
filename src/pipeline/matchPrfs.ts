@@ -1,5 +1,7 @@
 import type { Prf, Tree } from '../reading/fields.ts'
 import { isExcelError, isMissing, type Cell } from '../reading/readTable.ts'
+import { rowsNumbered } from '../wording.ts'
+import { raiseFlag } from './flags.ts'
 
 export interface MatchedTree {
   tree: Tree
@@ -23,6 +25,38 @@ export function matchPrfs(trees: Tree[], prfs: Prf[]): Matching {
     else unmatchedPrfs.push(prf)
   }
   return { matchedTrees, unmatchedPrfs }
+}
+
+/** Flags trees without a GlobalID, and PRFs that seem to be in the file twice. Both are kept. */
+export function flagDoubtfulIds(trees: Tree[], prfs: Prf[]): void {
+  for (const tree of trees)
+    if (comparableId(tree.globalId) === null) {
+      const missing = isMissing(tree.globalId)
+      raiseFlag(
+        tree,
+        'GlobalID missing',
+        `GlobalID ${missing ? 'missing' : `is an Excel error (${String(tree.globalId).trim()})`}, so no PRF can be matched to this tree`,
+      )
+    }
+
+  const byId = Map.groupBy(prfs, (prf) => comparableId(prf.prfGlobalId))
+  byId.delete(null)
+  for (const sameId of byId.values()) {
+    if (sameId.length === 1) continue
+    for (const prf of sameId) {
+      const others = sameId.filter((other) => other !== prf).map(({ rowNumber }) => rowNumber)
+      raiseFlag(
+        prf,
+        'Possible duplicate PRF',
+        `Possible duplicate: same PRF GlobalID as ${rowsNumbered(others)} of the PRF file`,
+      )
+    }
+  }
+}
+
+/** PRFs that don't say which tree they belong to, unlike ones that belong to a tree elsewhere. */
+export function findUnlinkedPrfs(prfs: Prf[]): Prf[] {
+  return prfs.filter((prf) => comparableId(prf.linkedTreeId) === null)
 }
 
 /** Trees that share a GlobalID, grouped by it. Their PRFs could belong to any of them. */

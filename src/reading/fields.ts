@@ -22,6 +22,8 @@ export const TREE_FIELDS = {
 /** What the app needs from the PRF file, and the headings each field goes by, best first. */
 export const PRF_FIELDS = {
   linkedTreeId: ['GlobalIDLinkSite', 'GlobalIDLinks'],
+  /** The PRF's own ID, only for finding rows that are in the file twice. */
+  prfGlobalId: ['GlobalID'],
   prfObjectId: ['OBJECTID'],
   featureReference: ['Feature Reference', 'Feature Ref', 'FeatRef'],
   description: ['Feature Description', 'FeatDescription', 'Description'],
@@ -44,6 +46,7 @@ export const PRF_FIELDS = {
 const FIELDS_WITHOUT_A_COLUMN = [
   ...Object.keys(COORDINATE_FIELDS),
   'ownRating',
+  'prfGlobalId',
   'prfObjectId',
   'dateRecorded',
 ]

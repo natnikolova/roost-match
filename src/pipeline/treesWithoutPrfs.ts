@@ -16,6 +16,7 @@ const SEE_NOTES = 'See GLTA Notes'
 function prfFromTree(tree: Tree): Prf {
   const prf: Prf = {
     linkedTreeId: tree.globalId,
+    prfGlobalId: null,
     prfObjectId: null,
     dateRecorded: null,
     featureReference: 'a',

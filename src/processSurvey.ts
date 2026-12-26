@@ -2,10 +2,11 @@ import { flagDistantTrees } from './pipeline/distantTrees.ts'
 import { letterPrfs } from './pipeline/featureReferences.ts'
 import { flagExcelErrors } from './pipeline/excelErrors.ts'
 import { groupFlags, type FlagGroup } from './pipeline/flags.ts'
-import { findRepeatedTrees, matchPrfs } from './pipeline/matchPrfs.ts'
+import { findRepeatedTrees, findUnlinkedPrfs, flagDoubtfulIds, matchPrfs } from './pipeline/matchPrfs.ts'
 import { flagMissingDetails } from './pipeline/missingDetails.ts'
 import { toOutputRows, type OutputRow } from './pipeline/outputRows.ts'
 import { findPairInDegrees, locateTrees } from './pipeline/positions.ts'
+import { describeProjects } from './pipeline/projects.ts'
 import { proposeTreeIds } from './pipeline/proposedTreeIds.ts'
 import { flagRatings } from './pipeline/ratings.ts'
 import { inRowOrder } from './pipeline/rowOrder.ts'
@@ -27,12 +28,13 @@ import {
   recogniseColumns,
   toRecords,
   TREE_FIELDS,
+  type Prf,
   type RecognisedColumns,
   type Tree,
 } from './reading/fields.ts'
 import { openTable } from './reading/openTable.ts'
 import { columnName, isMissing, UnusableFileError, type SourceFile, type Table } from './reading/readTable.ts'
-import { capitalised, listOf, rowsNumbered } from './wording.ts'
+import { capitalised, listOf, MOST_ROWS, rowsNumbered } from './wording.ts'
 
 export interface SurveyFiles {
   trees: SourceFile
@@ -156,6 +158,8 @@ export async function processSurvey(files: SurveyFiles, choices: ColumnChoices =
     ...describeRivals(prfTable, PRF_FIELDS, recognised.prfs.rivals, choices.prfs),
     ...describeSwitchedOff(treeTable, treeColumns, prfTable, prfColumns),
     ...describeRowsLeftOut(treeTable, notTrees),
+    ...describeUnlinkedPrfs(prfTable, findUnlinkedPrfs(prfs)),
+    ...describeProjects(trees, treeTable.name),
   ]
 
   const treesWithoutPrfs = matchedTrees.filter(({ prfs }) => prfs.length === 0).map(({ tree }) => tree)
@@ -164,6 +168,7 @@ export async function processSurvey(files: SurveyFiles, choices: ColumnChoices =
       'No PRF matches any tree, so every row uses the tree’s own details. Check that both files are from the same project and in the right boxes.',
     )
 
+  flagDoubtfulIds(trees, prfs)
   letterPrfs(matchedTrees)
   // These come before trees without PRFs get one, which copies its details from the tree.
   flagExcelErrors(matchedTrees)
@@ -248,8 +253,12 @@ function describeRowsLeftOut(table: Table, rows: Tree[]): string[] {
   ]
 }
 
-/** How many row numbers a notice lists. */
-const MOST_ROWS = 20
+function describeUnlinkedPrfs(table: Table, prfs: Prf[]): string[] {
+  if (prfs.length === 0) return []
+  const rows = rowsNumbered(prfs.map(({ rowNumber }) => rowNumber), MOST_ROWS)
+  const say = prfs.length === 1 ? 'PRF has no GlobalIDLinkSite, so it matches no tree and is' : 'PRFs have no GlobalIDLinkSite, so they match no tree and are'
+  return [`${prfs.length} ${say} left out: ${rows} of ${table.name}.`]
+}
 
 function headingsFound(table: Table): string {
   return `Headings found: ${table.headings.filter((heading) => heading.trim() !== '').join(', ')}.`
