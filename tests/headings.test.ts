@@ -46,6 +46,7 @@ test('recognises the abbreviated headings of the GLTA field form', async () => {
         TreeDescription: 'Mature',
         DBH: 85,
         TreeSafetyComments: 'Dead limb',
+        PRARoostPotential: 'PRF-M',
         'GlobalID *': 'tree-oak',
       },
     ],
@@ -79,12 +80,26 @@ test('recognises the abbreviated headings of the GLTA field form', async () => {
       'Feature Description': 'Wound',
       'Feature Height': 4,
       'Feature Orientation': 'South',
+      'Feature PRF': 'PRF-I',
       'GLTA Hibernation': 'No',
       'GLTA Feature Location': 'Stem',
       'GLTA Possible to Climb': 'Yes',
       'GLTA Evidence': 'Staining',
       'GLTA Limitations': 'Ivy',
       'GLTA Notes': 'Extends upwards',
+      'Missing information': 'Rating typed on the tree differs: "PRF-M"',
     },
   ])
+})
+
+test("never reads the field form's Aerial columns, which belong to a different survey", async () => {
+  const result = await processRows(
+    [{ OBJECTID: 7, GlobalID: 'tree-oak', AerialRoostPotential: 'FAR' }],
+    [{ GlobalIDLinkSite: 'tree-oak', FeatRef: 'a', AerialRoostSuitability: 'FAR', AerialEvidence: 'Droppings' }],
+  )
+
+  const { rows, columnsNotFound } = finished(result)
+  expect(rows).toMatchObject([{ 'Indicative Tree PRF': null, 'Feature PRF': null, 'GLTA Evidence': null }])
+  expect(rows[0]?.['Missing information']).not.toContain('FAR')
+  expect(columnsNotFound).toEqual(expect.arrayContaining(['Feature PRF', 'GLTA Evidence']))
 })

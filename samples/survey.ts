@@ -11,6 +11,9 @@ const treeId = (number: number) => `00000000-0000-4000-8000-${String(number).pad
 
 const species = ['Oak', 'Ash', 'Beech', 'Sycamore', 'Scots pine', 'Alder', 'Field maple', 'Lime', 'Oak']
 
+/** The rating typed on each tree. Tree 3's isn't the one its PRFs give. */
+const ownRatings = ['PRF-M', 'FAR', 'PRF-M', 'PRF-M', '<Null>', '<Null>', 'PRF-I', 'PRF', 'PRF-I']
+
 export const MADE_UP_TREES: MadeUpRow[] = species.map((name, index) => {
   const number = index + 1
   return {
@@ -24,6 +27,7 @@ export const MADE_UP_TREES: MadeUpRow[] = species.map((name, index) => {
     'Tree Description': number === 9 ? 'Knot-hole on the stem, not recorded separately' : `Invented ${name.toLowerCase()}, no. ${number}`,
     DBH_cm: number === 4 ? null : 30 + number * 7,
     Tree_safety_comment: number === 3 ? 'Dead limb over the path' : '<Null>',
+    PRARoostPotential: ownRatings[index] ?? null,
     Easting: 400000 + number * 25,
     Northing: 300000 - number * 40,
     Creator: SURVEYOR,
@@ -45,7 +49,7 @@ export const MADE_UP_PRFS: MadeUpRow[] = prfTrees.map((tree, index) => {
     'Feature Description': features[index % features.length] ?? null,
     'Feature Height': index === 6 ? '<Null>' : 2 + (index % 7),
     'Feature Orientation': orientations[index % orientations.length] ?? null,
-    'Feature PRF': ratings[index % ratings.length] ?? null,
+    'Feature PRF': index === 13 ? 'Moderate' : (ratings[index % ratings.length] ?? null),
     'GLTA Hibernation': index % 3 === 0 ? 'Yes' : 'No',
     'GLTA Feature Location': index % 2 === 0 ? 'Stem' : 'Limb',
     'GLTA Possible to Climb': index % 4 === 0 ? 'No' : 'Yes',

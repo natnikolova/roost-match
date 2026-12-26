@@ -2,6 +2,7 @@ import { groupFlags, type FlagGroup } from './pipeline/flags.ts'
 import { findRepeatedTrees, matchPrfs } from './pipeline/matchPrfs.ts'
 import { flagMissingDetails } from './pipeline/missingDetails.ts'
 import { toOutputRows, type OutputRow } from './pipeline/outputRows.ts'
+import { flagRatings } from './pipeline/ratings.ts'
 import {
   headingsNotFound,
   PRF_FIELDS,
@@ -72,6 +73,8 @@ export async function processSurvey(files: SurveyFiles): Promise<SurveyResult> {
 
   const { matchedTrees, unmatchedPrfs } = matchPrfs(trees, prfs)
   const notices: string[] = []
+
+  flagRatings(matchedTrees)
 
   // Last, so that it checks the details as they will appear in the rows.
   flagMissingDetails(matchedTrees)
