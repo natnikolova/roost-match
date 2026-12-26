@@ -108,6 +108,7 @@ test('flags a tree more than 50 km from the middle of the project, and still num
   ])
 
   expect(farAway(survey)).toEqual(['5'])
+  expect(survey.trees.filter(({ farAway }) => farAway).map(({ objectId }) => objectId)).toEqual([5])
   expect(proposedIds(survey)).toEqual({ 5: 'T01', 4: 'T02', 1: 'T03', 2: 'T04', 3: 'T05', 6: 'TBC' })
   expect(survey.rows.find((row) => row['OBJECTID'] === 5)?.['Missing information']).toContain(FAR_AWAY)
 })
@@ -122,12 +123,12 @@ test('one faulty position does not drag the middle away from the other trees', a
   expect(farAway(survey)).toEqual(['3'])
 })
 
-test('gives each tree with its position, Proposed Tree ID, rating and PRFs, for the tree plot', async () => {
+test('gives each tree with its IDs, species, position, rating and PRFs, for the tree plot', async () => {
   const result = await processRowsAsGiven(
     [
-      { OBJECTID: 1, GlobalID: 'tree-oak', Easting: '400,000.5', Northing: 300000, 'Tree PRF': 'PRF-M' },
-      { OBJECTID: 2, GlobalID: 'tree-ash', Easting: 400000, Northing: 300100, 'Tree PRF': 'FAR' },
-      { OBJECTID: 3, GlobalID: 'tree-elm', Easting: null, Northing: null },
+      { OBJECTID: 1, GlobalID: 'tree-oak', 'Tree ID': 'T3', 'Tree Species': 'Oak', Easting: '400,000.5', Northing: 300000, 'Tree PRF': 'PRF-M' },
+      { OBJECTID: 2, GlobalID: 'tree-ash', 'Tree ID': 'T4', 'Tree Species': 'Ash', Easting: 400000, Northing: 300100, 'Tree PRF': 'FAR' },
+      { OBJECTID: 3, GlobalID: 'tree-elm', 'Tree ID': 'T5', 'Tree Species': null, Easting: null, Northing: null },
     ],
     [
       { GlobalIDLinkSite: 'tree-oak', 'Feature Reference': 'a', 'Feature PRF': 'PRF-I' },
@@ -136,9 +137,33 @@ test('gives each tree with its position, Proposed Tree ID, rating and PRFs, for 
     ],
   )
 
-  expect(finished(result).trees).toEqual([
-    { objectId: 1, proposedTreeId: 'T02', position: { easting: 400000.5, northing: 300000 }, rating: 'PRF-M', prfs: 2 },
-    { objectId: 2, proposedTreeId: 'T01', position: { easting: 400000, northing: 300100 }, rating: 'FAR', prfs: 0 },
-    { objectId: 3, proposedTreeId: 'TBC', position: null, rating: null, prfs: 1 },
+  expect(finished(result).trees).toMatchObject([
+    {
+      objectId: 1,
+      treeId: 'T3',
+      proposedTreeId: 'T02',
+      species: 'Oak',
+      position: { easting: 400000.5, northing: 300000 },
+      rating: 'PRF-M',
+      prfs: 2,
+    },
+    {
+      objectId: 2,
+      treeId: 'T4',
+      proposedTreeId: 'T01',
+      species: 'Ash',
+      position: { easting: 400000, northing: 300100 },
+      rating: 'FAR',
+      prfs: 0,
+    },
+    {
+      objectId: 3,
+      treeId: 'T5',
+      proposedTreeId: 'TBC',
+      species: null,
+      position: null,
+      rating: null,
+      prfs: 1,
+    },
   ])
 })
