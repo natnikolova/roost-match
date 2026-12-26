@@ -9,12 +9,15 @@ import {
   type ReactNode,
   type SetStateAction,
 } from 'react'
+import { BackgroundMap } from './BackgroundMap.tsx'
 import { LEGEND_RATINGS, PLOT_COLOURS } from './look.ts'
 import { LABEL_SIZE, placeLabels } from './labels.ts'
+import { mapPlaneFor } from './mapPlane.ts'
 import { RatingMark } from './RatingMark.tsx'
 import { ScaleBar } from './ScaleBar.tsx'
 import { describeTree, TreeCard } from './TreeCard.tsx'
 import type { PlacedTree } from './TreePlot.tsx'
+import { useMapChoice } from './useMapChoice.ts'
 import { fitView, isInView, moveView, toPoint, zoomView, type Point, type Size, type View } from './view.ts'
 
 /** How near the pointer has to be to a tree to show its card, in pixels. */
@@ -36,35 +39,42 @@ export function PlotArea({ trees }: { trees: PlacedTree[] }) {
   const [focused, setFocused] = useState<PlacedTree | null>(null)
   const [lastFocused, setLastFocused] = useState<PlacedTree | null>(null)
 
-  const positions = useMemo(() => trees.map(({ position }) => position), [trees])
+  const [mapWanted, setMapWanted] = useMapChoice()
+  const [mapState, setMapState] = useState<'loading' | 'ready' | 'failed'>('loading')
+  const mapShown = mapWanted && mapState === 'ready'
+  const plane = useMemo(() => mapPlaneFor(trees.map(({ position }) => position)), [trees])
+  /** Where each tree goes on the map. */
+  const places = useMemo(() => new Map(trees.map((tree) => [tree, plane.place(tree.position)])), [trees, plane])
+  const placeOf = (tree: PlacedTree) => places.get(tree) ?? tree.position
+  const positions = useMemo(() => [...places.values()], [places])
   const mainGroup = useMemo(() => {
     const near = trees.filter(({ farAway }) => !farAway)
     return near.length > 0 ? near : trees
   }, [trees])
   const view = useMemo(() => {
     if (chosenView === 'all trees') return fitView(positions, size)
-    if (chosenView === 'main group') return fitView(mainGroup.map(({ position }) => position), size)
+    if (chosenView === 'main group') return fitView(mainGroup.flatMap((tree) => places.get(tree) ?? []), size)
     return chosenView
-  }, [chosenView, positions, mainGroup, size])
+  }, [chosenView, positions, places, mainGroup, size])
 
   const { metresPerPixel } = view
   // Placed for the whole project at this scale, so that labels stay put while the plot is moved.
   const labels = useMemo(() => {
-    const places = placeLabels(
-      trees.map(({ position, proposedTreeId }) => ({
-        x: position.easting / metresPerPixel,
-        y: -position.northing / metresPerPixel,
-        text: proposedTreeId,
+    const spots = placeLabels(
+      trees.map((tree, index) => ({
+        x: (positions[index]?.easting ?? 0) / metresPerPixel,
+        y: -(positions[index]?.northing ?? 0) / metresPerPixel,
+        text: tree.proposedTreeId,
       })),
     )
-    return new Map(trees.map((tree, index) => [tree, places[index] ?? null]))
-  }, [trees, metresPerPixel])
+    return new Map(trees.map((tree, index) => [tree, spots[index] ?? null]))
+  }, [trees, positions, metresPerPixel])
 
   /** For each tree, the Proposed Tree IDs of others recorded at exactly the same position. */
   const samePlace = useMemo(() => {
-    const places = Map.groupBy(trees, ({ position }) => `${position.easting}, ${position.northing}`)
+    const spots = Map.groupBy(trees, ({ position }) => `${position.easting}, ${position.northing}`)
     return new Map(
-      [...places.values()].flatMap((together) =>
+      [...spots.values()].flatMap((together) =>
         together.map((tree) => [
           tree,
           together.filter((other) => other !== tree).map(({ proposedTreeId }) => proposedTreeId),
@@ -79,7 +89,7 @@ export function PlotArea({ trees }: { trees: PlacedTree[] }) {
     [trees],
   )
 
-  const pointOf = (tree: PlacedTree) => toPoint(tree.position, view, size)
+  const pointOf = (tree: PlacedTree) => toPoint(placeOf(tree), view, size)
   const inView = trees.filter((tree) => isInView(pointOf(tree), size))
   const unlabelled = inView.filter((tree) => !labels.get(tree)).length
   const shown = hovered ?? focused
@@ -116,7 +126,7 @@ export function PlotArea({ trees }: { trees: PlacedTree[] }) {
     const middle = { x: size.width / 2, y: size.height / 2 }
     const tree = lastFocused && inView.includes(lastFocused) ? lastFocused : nearestTo(middle, Infinity, inView)
     const zoomed = zoomView(view, factor, tree ? pointOf(tree) : middle, size, positions)
-    setView(tree && factor > 1 ? { ...zoomed, centre: tree.position } : zoomed)
+    setView(tree && factor > 1 ? { ...zoomed, centre: placeOf(tree) } : zoomed)
   }
 
   function focus(tree: PlacedTree | undefined) {
@@ -127,7 +137,7 @@ export function PlotArea({ trees }: { trees: PlacedTree[] }) {
     setHovered(null)
     setFocused(tree)
     setLastFocused(tree)
-    if (!isInView(pointOf(tree), size, 20)) setView({ centre: tree.position, metresPerPixel })
+    if (!isInView(pointOf(tree), size, 20)) setView({ centre: placeOf(tree), metresPerPixel })
   }
 
   function onKeyDown(event: KeyboardEvent) {
@@ -218,15 +228,33 @@ export function PlotArea({ trees }: { trees: PlacedTree[] }) {
           <PlotButton onClick={() => setView('main group')}>Main group</PlotButton>
         )}
         <PlotButton onClick={() => setView('all trees')}>All trees</PlotButton>
+        <PlotButton
+          onClick={() => {
+            setMapState('loading')
+            setMapWanted(!mapWanted || mapState === 'failed')
+          }}
+        >
+          {!mapWanted ? 'Show map' : mapState === 'failed' ? 'Try the map again' : 'Hide map'}
+        </PlotButton>
       </div>
-      <div className="relative">
+      <div className="relative isolate">
+        {mapWanted && mapState !== 'failed' && size.width > 0 && (
+          <div className="absolute inset-px -z-10 overflow-hidden rounded-sm">
+            <BackgroundMap
+              plane={plane}
+              view={view}
+              onReady={() => setMapState('ready')}
+              onFail={() => setMapState('failed')}
+            />
+          </div>
+        )}
         <svg
           ref={plot}
           role="group"
           aria-label="Trees by position, north at the top"
           aria-describedby="tree-plot-help"
           className="block h-[clamp(20rem,58vh,38rem)] w-full cursor-grab touch-pan-y rounded-sm border border-rule select-none active:cursor-grabbing"
-          style={{ background: PLOT_COLOURS.panel }}
+          style={{ background: mapShown ? 'none' : PLOT_COLOURS.panel }}
           onKeyDown={onKeyDown}
           // Focus is given to the nearest tree on release instead, and not at all after a drag.
           onMouseDown={(event) => event.preventDefault()}
@@ -288,6 +316,7 @@ export function PlotArea({ trees }: { trees: PlacedTree[] }) {
             </g>
           )}
         </svg>
+        {mapShown && <MapCredit />}
         {shown && shownAt && isInView(shownAt, size) && (
           <TreeCard tree={shown} samePlace={samePlace.get(shown) ?? []} at={shownAt} size={size} />
         )}
@@ -298,6 +327,15 @@ export function PlotArea({ trees }: { trees: PlacedTree[] }) {
           {unlabelled > 0 && `${unlabelled} of the ${inView.length} trees in view have no room for a label: zoom in to see more.`}
         </p>
       </div>
+      {mapWanted && (
+        <p className="text-sm text-ink-soft" role="status">
+          {mapState === 'loading' && 'Loading the map…'}
+          {mapState === 'failed' &&
+            'The map could not be loaded, so the trees are on a plain background. Check your connection, then try again.'}
+          {mapState === 'ready' &&
+            'Trees can be about 5 m out on the map. The map comes from OpenFreeMap, which can tell roughly which area you look at, but is never sent your files or trees. Hide map stops this, and is remembered.'}
+        </p>
+      )}
       <p id="tree-plot-help" className="text-sm text-ink-soft">
         <span className="hidden pointer-coarse:inline">
           Tap a tree for its details. Drag sideways to move, and use the buttons to zoom.
@@ -309,6 +347,17 @@ export function PlotArea({ trees }: { trees: PlacedTree[] }) {
         </span>
       </p>
     </div>
+  )
+}
+
+/** The map's makers ask to be named on it. */
+function MapCredit() {
+  return (
+    <p className="absolute right-px bottom-px rounded-tl-sm bg-white/85 px-1.5 py-0.5 text-xs text-ink-soft [&_a]:underline [&_a]:underline-offset-2">
+      <a href="https://openfreemap.org" target="_blank" rel="noreferrer">OpenFreeMap</a>{' '}
+      <a href="https://www.openmaptiles.org/" target="_blank" rel="noreferrer">© OpenMapTiles</a> Data from{' '}
+      <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>
+    </p>
   )
 }
 

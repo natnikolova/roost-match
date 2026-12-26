@@ -24,7 +24,7 @@ export const TreePlot = memo(function TreePlot({ trees }: { trees: TreeSummary[]
     <section aria-labelledby="tree-plot" className="min-w-0 space-y-3">
       <div className="space-y-2">
         <h3 id="tree-plot" className="font-display text-2xl leading-none font-bold">
-          Tree plot
+          Tree map
         </h3>
         <p className="text-ink-soft">
           {count(placed.length)} drawn by position and labelled with {placed.length === 1 ? 'its' : 'their'}{' '}
@@ -41,7 +41,7 @@ export const TreePlot = memo(function TreePlot({ trees }: { trees: TreeSummary[]
               {count(farAway.length)} {farAway.length === 1 ? 'is' : 'are'} more than 50 km from the middle of the
               project
             </strong>{' '}
-            ({firstFew(farAway)}), so the plot starts on the main group. Press All trees to see everything.
+            ({firstFew(farAway)}), so the map starts on the main group. Press All trees to see everything.
           </p>
         )}
       </div>

@@ -6,7 +6,7 @@ Status: agreed 2026-12-26. Terms are defined in [GLOSSARY.md](../GLOSSARY.md).
 
 1. **Select tree data** and **Select PRF data** (.xlsx or .csv).
 2. Columns are recognised, and any that aren't can be picked by hand.
-3. Review: totals, flags, preview table and tree plot.
+3. Review: totals, flags, preview table and tree map.
 4. **Select output folder**, choose Excel or CSV, then save. If the browser blocks folder access, the file is downloaded instead.
 
 Target browsers: Chrome and Edge on a computer.
@@ -91,6 +91,15 @@ Project, Tree ID, Proposed Tree ID, OBJECTID, Tree Species, Tree Description, DB
 - CSV is UTF-8 with a byte order mark, so Excel opens accents and symbols correctly.
 - In a CSV, text that starts with `=`, `+`, `-` or `@` gets an apostrophe in front, which Excel shows. Without it Excel would treat the text as a formula: `- ivy` becomes `#NAME?`. A lone `-` gets one too, because nothing published says it is safe.
 - Values are plain values, not formulas, so nothing breaks when files move.
+
+## Tree map
+
+Each tree with a usable position is drawn on a map, with its Proposed Tree ID and a mark for its Indicative Tree PRF. It is for checking odd positions and the numbering, and isn't part of the saved file.
+
+- The map is on by default. Hide map leaves the trees on a plain background and asks no other site for anything. The choice is remembered.
+- A note says that OpenFreeMap can tell roughly which area is being looked at. It is never sent a file, a tree or an ID.
+- If the map can't be loaded, the app says so and shows the trees on the plain background.
+- Trees can be about 5 m out on the map. The spreadsheet's positions are not affected.
 
 ## Look
 

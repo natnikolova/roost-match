@@ -1,6 +1,6 @@
 import { RATINGS, type Rating } from '../pipeline/ratings.ts'
 
-/** Every colour in the tree plot, for a white panel. */
+/** Every colour in the tree map, for a white panel or a pale map. */
 export const PLOT_COLOURS = {
   panel: '#ffffff',
   label: '#0f172a',
