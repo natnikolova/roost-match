@@ -45,7 +45,7 @@ test('marks a CSV as UTF-8 and quotes commas, quotes and line breaks the way Exc
 })
 
 test('keeps CSV text that Excel would run as a formula, behind an apostrophe', async () => {
-  const notes = ['=1+1', '+ ivy', '- knot-hole, east', '@ 3 m', ' =1+1', '\t=1+1', '3 m = low', "'quoted'"]
+  const notes = ['=1+1', '+ ivy', '- knot-hole, east', '-', '@ 3 m', ' =1+1', '\t=1+1', '3 m = low', "'quoted'"]
   const rows = await rowsWith({}, ...notes.map((note) => ({ 'GLTA Notes': note })))
 
   const { bytes } = await makeFile(rows, 'csv', DATE)
@@ -55,6 +55,7 @@ test('keeps CSV text that Excel would run as a formula, behind an apostrophe', a
     "'=1+1",
     "'+ ivy",
     "'- knot-hole, east",
+    "'-",
     "'@ 3 m",
     "' =1+1",
     "'\t=1+1",
