@@ -1,5 +1,5 @@
 import type { Prf, Tree } from '../reading/fields.ts'
-import type { Cell } from '../reading/readTable.ts'
+import { isMissing, type Cell } from '../reading/readTable.ts'
 
 export interface MatchedTree {
   tree: Tree
@@ -41,5 +41,5 @@ function comparableId(id: Cell): string | null {
     .replace(/[{}]/g, '')
     .trim()
     .toLowerCase()
-  return text === '' || text === '<null>' ? null : text
+  return isMissing(text) ? null : text
 }

@@ -1,13 +1,16 @@
 import type { FinishedSurvey } from '../processSurvey.ts'
+import { FlagSummary } from './FlagSummary.tsx'
+import { Notices } from './Notices.tsx'
 import { PreviewTable } from './PreviewTable.tsx'
 import { SaveControls } from './SaveControls.tsx'
 import { Totals } from './Totals.tsx'
 
 export function Review({ survey }: { survey: FinishedSurvey }) {
-  const { rows, totals, columnsNotFound } = survey
+  const { rows, totals, flagGroups, notices, columnsNotFound } = survey
   return (
     <section className="space-y-4">
       <Totals totals={totals} rowCount={rows.length} />
+      <Notices notices={notices} />
       {columnsNotFound.length > 0 && (
         <p className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-950">
           Columns not found in your files, so left blank: {columnsNotFound.join(', ')}.
@@ -15,6 +18,7 @@ export function Review({ survey }: { survey: FinishedSurvey }) {
       )}
       {rows.length > 0 ? (
         <>
+          <FlagSummary groups={flagGroups} />
           <SaveControls rows={rows} />
           <PreviewTable rows={rows} />
         </>

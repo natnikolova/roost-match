@@ -20,6 +20,7 @@ const PRF = {
   'Feature Description': 'Knot-hole',
   'Feature Height': 4,
   'Feature Orientation': 'S',
+  'Feature PRF': 'PRF-I',
   'GLTA Hibernation': 'No',
   'GLTA Feature Location': 'Stem',
   'GLTA Possible to Climb': 'Yes',

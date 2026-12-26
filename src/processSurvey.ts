@@ -1,4 +1,6 @@
+import { groupFlags, type FlagGroup } from './pipeline/flags.ts'
 import { findRepeatedTrees, matchPrfs } from './pipeline/matchPrfs.ts'
+import { flagMissingDetails } from './pipeline/missingDetails.ts'
 import { toOutputRows, type OutputRow } from './pipeline/outputRows.ts'
 import {
   headingsNotFound,
@@ -28,6 +30,10 @@ export interface FinishedSurvey {
   ok: true
   rows: OutputRow[]
   totals: SurveyTotals
+  /** What Missing information says across all rows, grouped by type of flag. */
+  flagGroups: FlagGroup[]
+  /** What to know about the files as a whole, in plain sentences. */
+  notices: string[]
   /** Columns that neither file has under any known heading. They are blank in the rows. */
   columnsNotFound: string[]
 }
@@ -65,6 +71,11 @@ export async function processSurvey(files: SurveyFiles): Promise<SurveyResult> {
     return stop(repeatedTrees.map((sameId) => repeatedTreeError(files.trees, sameId)))
 
   const { matchedTrees, unmatchedPrfs } = matchPrfs(trees, prfs)
+  const notices: string[] = []
+
+  // Last, so that it checks the details as they will appear in the rows.
+  flagMissingDetails(matchedTrees)
+
   return {
     ok: true,
     rows: toOutputRows(matchedTrees),
@@ -74,6 +85,8 @@ export async function processSurvey(files: SurveyFiles): Promise<SurveyResult> {
       unmatchedPrfs: unmatchedPrfs.length,
       treesWithoutPrfs: matchedTrees.filter(({ prfs }) => prfs.length === 0).length,
     },
+    flagGroups: groupFlags(matchedTrees),
+    notices,
     columnsNotFound: [
       ...headingsNotFound(TREE_FIELDS, treeColumns),
       ...headingsNotFound(PRF_FIELDS, prfColumns),
