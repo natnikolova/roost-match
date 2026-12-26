@@ -1,3 +1,4 @@
+import { TreePlot } from '../plot/TreePlot.tsx'
 import type { FinishedSurvey } from '../processSurvey.ts'
 import { ColumnPicker, type ColumnPicking } from './ColumnPicker.tsx'
 import { FlagSummary } from './FlagSummary.tsx'
@@ -7,7 +8,7 @@ import { SaveControls } from './SaveControls.tsx'
 import { Totals } from './Totals.tsx'
 
 export function Review({ survey, picking }: { survey: FinishedSurvey; picking: ColumnPicking }) {
-  const { rows, totals, flagGroups, notices, columnsNotFound, columnsToPick } = survey
+  const { rows, trees, totals, flagGroups, notices, columnsNotFound, columnsToPick } = survey
   return (
     <section className="space-y-4">
       <Totals totals={totals} rowCount={rows.length} />
@@ -26,6 +27,7 @@ export function Review({ survey, picking }: { survey: FinishedSurvey; picking: C
       {rows.length > 0 ? (
         <>
           <FlagSummary groups={flagGroups} />
+          <TreePlot trees={trees} />
           <SaveControls rows={rows} />
           <PreviewTable rows={rows} />
         </>

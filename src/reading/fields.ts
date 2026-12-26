@@ -57,6 +57,8 @@ export type Tree = FieldRecord<typeof TREE_FIELDS> & {
   position?: Position | NoPosition
   /** Set by `proposeTreeIds`. */
   proposedTreeId?: string
+  /** Set by `flagDistantTrees` on trees more than 50 km from the middle of the project. */
+  farAway?: boolean
 }
 export type Prf = FieldRecord<typeof PRF_FIELDS>
 

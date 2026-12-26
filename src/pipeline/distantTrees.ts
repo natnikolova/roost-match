@@ -17,8 +17,9 @@ export function flagDistantTrees(trees: Tree[]): void {
     const position = positionOf(tree)
     if (!position) continue
     const metres = Math.hypot(position.easting - middleEasting, position.northing - middleNorthing)
-    if (metres > FAR_AWAY_METRES)
-      raiseFlag(tree, 'Possible recording fault: more than 50 km from the middle of the project')
+    if (metres <= FAR_AWAY_METRES) continue
+    tree.farAway = true
+    raiseFlag(tree, 'Possible recording fault: more than 50 km from the middle of the project')
   }
 }
 

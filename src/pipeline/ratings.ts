@@ -7,9 +7,9 @@ import type { MatchedTree } from './matchPrfs.ts'
  * The suitability ratings, highest first. An undecided PRF outranks PRF-M on purpose, so that a
  * tree with an unresolved feature shows as unresolved: see docs/adr/0002.
  */
-const RATINGS = ['FAR', 'PRF', 'PRF-M', 'PRF-I', 'NONE'] as const
+export const RATINGS = ['FAR', 'PRF', 'PRF-M', 'PRF-I', 'NONE'] as const
 
-type Rating = (typeof RATINGS)[number]
+export type Rating = (typeof RATINGS)[number]
 
 /**
  * Flags ratings that can't be used, and trees whose own rating isn't the one their PRFs give.
